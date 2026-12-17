@@ -16,6 +16,7 @@ trabalho-final-coe241/
 │   └── analise_coe241_cos868.ipynb        # Notebook de código que executa todas as análises e exporta figuras e tabelas LaTeX
 └── relatorio/
     ├── main.tex                           # Relatório completo em LaTeX (Partes 1 e 2 + Apêndice A)
+    ├── main.pdf                           # Versão compilada em PDF do relatório (21 páginas)
     ├── figuras/                           # 9 figuras em alta resolução geradas pelo notebook
     └── tabelas/                           # 15 tabelas booktabs (.tex) geradas automaticamente pelo notebook
 ```

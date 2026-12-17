@@ -1,10 +1,15 @@
 \documentclass[11pt,a4paper]{article}
 
-% Codificação, idioma e tipografia
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
+% Codificação, idioma e tipografia (compatível com pdfLaTeX e XeLaTeX/Tectonic)
+\usepackage{iftex}
+\ifPDFTeX
+    \usepackage[utf8]{inputenc}
+    \usepackage[T1]{fontenc}
+    \usepackage{lmodern}
+\else
+    \usepackage{fontspec}
+\fi
 \usepackage[brazil]{babel}
-\usepackage{lmodern}
 \usepackage{microtype}
 
 % Layout e margens
@@ -97,8 +102,8 @@
 % ==============================================================================
 % PARTE 1
 % ==============================================================================
-\section*{Parte 1: Exploração, Modelagem Paramétrica e Inferência Bayesiana}
-\addcontentsline{toc}{section}{Parte 1: Exploração, Modelagem Paramétrica e Inferência Bayesiana}
+\section*{Parte 1: Exploração, Modelagem e Inferência Bayesiana}
+\addcontentsline{toc}{section}{Parte 1: Exploração, Modelagem e Inferência Bayesiana}
 
 \section{Introdução}
 
@@ -153,7 +158,7 @@ Quanto à conversão do \textit{throughput} de \texttt{bps} para \texttt{Mbps}, 
 
 \subsection{Estatísticas Descritivas por Cliente e por Servidor}
 
-Calculamos média, mediana, variância, desvio padrão e sete quantis ($q_{0{,}05}, q_{0{,}25}, q_{0{,}50}, q_{0{,}75}, q_{0{,}90}, q_{0{,}95}, q_{0{,}99}$) para todas as cinco variáveis, estratificados para os 13 clientes e os 7 servidores. Todas as 10 tabelas descritivas completas encontram-se no \textbf{Apêndice~\ref{ap:eda}} (Tabelas~\ref{tab:eda_clientes_dl} a~\ref{tab:eda_servidores_loss}).
+Calculamos média, mediana, variância, desvio padrão e sete quantis selecionados ($q_{0{,}05}$, $q_{0{,}25}$, $q_{0{,}50}$, $q_{0{,}75}$, $q_{0{,}90}$, $q_{0{,}95}$ e $q_{0{,}99}$) para todas as cinco variáveis, estratificados para os 13 clientes e os 7 servidores. Todas as 10 tabelas descritivas completas encontram-se no \textbf{Apêndice~\ref{ap:eda}} (Tabelas~\ref{tab:eda_clientes_dl} a~\ref{tab:eda_servidores_loss}).
 
 \paragraph{Justificativa dos quantis escolhidos.}
 Em redes de computadores, médias isoladas ocultam assimetrias severas. Os quantis inferiores ($q_{0{,}05}$ e $q_{0{,}25}$) caracterizam o \textit{piso de vazão} vivenciado em rotas congestionadas ou distantes; o trio central ($q_{0{,}25}, q_{0{,}50}, q_{0{,}75}$) mede a tendência central robusta e o intervalo interquartil (IQR); e os quantis superiores ($q_{0{,}90}, q_{0{,}95}, q_{0{,}99}$) quantificam a \textit{latência de cauda} (\textit{tail latency}) e picos de perda, parâmetros críticos para SLAs e QoS.
@@ -242,7 +247,7 @@ Perda de Pacotes ($X_t$) & $\mathrm{Binomial}(n_t,p)$ & $n_t=1000$ fixo, $p\in[0
 Para amostras i.i.d.\ de tamanho $n$, os estimadores $\hat{\boldsymbol{\theta}}_{\mathrm{MLE}}$ dos três modelos são:
 \begin{itemize}[leftmargin=1.5em]
     \item \textbf{Gama$(k,\beta)$:} $\hat{\beta}_{\mathrm{MLE}} = \hat{k}_{\mathrm{MLE}}/\bar{y}$, onde $\hat{k}_{\mathrm{MLE}}$ resolve numericamente $\log k - \psi(k) = \log\bar{y} - \frac{1}{n}\sum_{i=1}^n \log y_i$ (sendo $\psi$ a função digama).
-    \item \textbf{Normal$\mathcal{N}(\mu,\sigma^2)$:} $\hat{\mu}_{\mathrm{MLE}} = \bar{r} = \frac{1}{n}\sum_{i=1}^n r_i$ e $\hat{\sigma}^2_{\mathrm{MLE}} = \frac{1}{n}\sum_{i=1}^n (r_i - \bar{r})^2$.
+    \item \textbf{Normal $\mathcal{N}(\mu,\sigma^2)$:} $\hat{\mu}_{\mathrm{MLE}} = \bar{r} = \frac{1}{n}\sum_{i=1}^n r_i$ e $\hat{\sigma}^2_{\mathrm{MLE}} = \frac{1}{n}\sum_{i=1}^n (r_i - \bar{r})^2$.
     \item \textbf{Binomial$(n_t, p)$ com $n_t = 1000$ fixo:} $x_{\mathrm{tot}} = \sum_{t=1}^n \mathrm{round}(n_t p_t)$, $n_{\mathrm{tot}} = n \cdot n_t$ e $\hat{p}_{\mathrm{MLE}} = x_{\mathrm{tot}} / n_{\mathrm{tot}}$.
 \end{itemize}
 
@@ -323,7 +328,7 @@ As Tabelas~\ref{tab:bayes_mle_vs_bayes} e~\ref{tab:bayes_preditiva} e as Figuras
 
 \begin{itemize}[leftmargin=1.5em]
     \item \textbf{MLE vs.\ Inferência Bayesiana:} na Tabela~\ref{tab:bayes_mle_vs_bayes}, as diferenças relativas entre $\mathbb{E}[\theta\mid D]$ e $\hat{\theta}_{\mathrm{MLE}}$ ficam abaixo de $0{,}27\%$ em todos os casos (e abaixo de $0{,}06\%$ em RTT e perda), confirmando H3. Contudo, a abordagem bayesiana agrega quantificação completa de incerteza paramétrica e preditiva, e o painel direito da Figura~\ref{fig:post_sens} ilustra claramente o efeito regularizador (\textit{shrinkage}) de uma \textit{prior} informativa quando $n \le 20$, o qual se dissipa conforme $n$ cresce.
-    \item \textbf{Desempenho da Preditiva Posterior (Tabela~\ref{tab:bayes_preditiva}):} as médias preditivas mostraram excelente aderência ao conjunto de teste (erros de apenas $-0{,}45\%$ a $+5{,}16\%$ em \textit{throughput} e $-7{,}29\%$ a $+3{,}18\%$ em RTT; na perda de pacotes de \texttt{client05}, $63{,}43$ previstos vs.\ $62{,}26$ observados, erro de $+1{,}88\%$). Quanto à variância preditiva, o modelo Normal--Normal acompanhou muito bem o teste (razão DP entre $0{,}92$ e $1{,}02$), o Gama--Gama apresentou desvios moderados pela bimodalidade ($0{,}89$ a $1{,}31$), enquanto o Beta--Binomial subestimou severamente a variância empírica da perda (razão DP de $0{,}15\text{--}0{,}21$). Isso ocorre porque a agregação de $>330.000$ pacotes colapsa a incerteza sobre um único $p$ global, não capturando a variabilidade inter-testes (superdispersão).
+    \item \textbf{Desempenho da Preditiva Posterior (Tabela~\ref{tab:bayes_preditiva}):} as médias preditivas mostraram excelente aderência ao conjunto de teste (erros de apenas $-0{,}45\%$ a $+5{,}15\%$ em \textit{throughput} e $-7{,}29\%$ a $+3{,}20\%$ em RTT; na perda de pacotes de \texttt{client05}, $63{,}43$ previstos vs.\ $62{,}26$ observados, erro de $+1{,}89\%$). Quanto à variância preditiva, o modelo Normal--Normal acompanhou muito bem o teste (razão DP entre $0{,}92$ e $1{,}02$), o Gama--Gama apresentou desvios moderados pela bimodalidade ($0{,}89$ a $1{,}31$), enquanto o Beta--Binomial subestimou severamente a variância empírica da perda (razão DP de $0{,}15\text{--}0{,}21$). Isso ocorre porque a agregação de $>330.000$ pacotes colapsa a incerteza sobre um único $p$ global, não capturando a variabilidade inter-testes (superdispersão).
     \item \textbf{Limitações principais:} (i) unimodalidade frente à mistura de servidores locais/distantes; (ii) uso de $\sigma^2$ e $k$ fixos via \textit{plug-in}; (iii) suporte negativo da Normal para RTT; e (iv) premissa de $n_t=1000$ fixo e homogeneidade de $p$ entre sessões. Modelos de mistura ou hierárquicos estratificados por servidor seriam extensões naturais.
 \end{itemize}
 
@@ -452,11 +457,11 @@ O contraste entre os dois testes formaliza rigorosamente o diagnóstico de rede 
 Em conformidade com as Seções~5.6 e~6.3 do enunciado:
 \begin{itemize}[leftmargin=1.5em]
     \item \textbf{Uso de ferramentas de IA:} utilizou-se um assistente de IA (Antigravity / Gemini) como apoio na estruturação modular do código Python/Jupyter, na organização da redação em LaTeX, na revisão das derivações algébricas e na padronização visual dos gráficos (\texttt{matplotlib}/\texttt{seaborn}). Todos os cálculos numéricos, tabelas e figuras foram gerados e validados integralmente por execução direta do código sobre o conjunto \texttt{ndt\_tests\_tratado.csv}.
-    \item \textbf{Link para o código e arquivos do projeto:} \url{https://github.com/alice-dfr/trabalho-final-coe241}
+    \item \textbf{Link para o código:} \url{https://github.com/alice-dfr/trabalho-final-coe241}
     \begin{itemize}
         \item \texttt{codigo/analise\_coe241\_cos868.ipynb}: \textit{Jupyter Notebook} reprodutível que executa todas as análises e exporta automaticamente as figuras (\texttt{relatorio/figuras/}) e tabelas LaTeX (\texttt{relatorio/tabelas/}).
         \item \texttt{dados/ndt\_tests\_tratado.csv}: base de dados utilizada.
-        \item \texttt{relatorio/main.tex}: código-fonte deste relatório em LaTeX.
+        \item \texttt{relatorio/main.tex} e \texttt{relatorio/main.pdf}: código-fonte em LaTeX e versão compilada em PDF deste relatório.
     \end{itemize}
 \end{itemize}
 
