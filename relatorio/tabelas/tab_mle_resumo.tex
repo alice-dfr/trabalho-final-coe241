@@ -1,0 +1,24 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Estimativas de Máxima Verossimilhança ($\hat{\boldsymbol{\theta}}_{\mathrm{MLE}}$) e estatística KS para \texttt{client01} ($n=476$) e \texttt{client05} ($n=482$).}
+\label{tab:mle_resumo}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lll lrrr}
+\toprule
+Cliente & Variável & Modelo & Estimativas $\hat{\boldsymbol{\theta}}_{\mathrm{MLE}}$ & Média & DP & KS \\
+\midrule
+client01 & Throughput DL (Mbps) & $\mathrm{Gama}(k,\beta)$ & $\hat{k}=2,0793;\; \hat{\beta}=0,003197$ & 650,33 & 451,00 & 0,359 \\
+client01 & Throughput UL (Mbps) & $\mathrm{Gama}(k,\beta)$ & $\hat{k}=3,4496;\; \hat{\beta}=0,004831$ & 714,05 & 384,45 & 0,325 \\
+client01 & RTT DL (s) & $\mathcal{N}(\mu,\sigma^2)$ & $\hat{\mu}=0,04490;\; \hat{\sigma}^2=0,002881$ & 0,04490 & 0,05367 & 0,379 \\
+client01 & RTT UL (s) & $\mathcal{N}(\mu,\sigma^2)$ & $\hat{\mu}=0,03130;\; \hat{\sigma}^2=0,002165$ & 0,03130 & 0,04653 & 0,419 \\
+client01 & Perda ($X_t/1000$) & $\mathrm{Bin}(1000,p)$ & $\hat{p}=0,005227$ ($x_{\mathrm{tot}}=2.488$) & 5,23 & 2,28 & --- \\
+client05 & Throughput DL (Mbps) & $\mathrm{Gama}(k,\beta)$ & $\hat{k}=1,1132;\; \hat{\beta}=0,003596$ & 309,53 & 293,38 & 0,359 \\
+client05 & Throughput UL (Mbps) & $\mathrm{Gama}(k,\beta)$ & $\hat{k}=1,1342;\; \hat{\beta}=0,003261$ & 347,75 & 326,53 & 0,379 \\
+client05 & RTT DL (s) & $\mathcal{N}(\mu,\sigma^2)$ & $\hat{\mu}=0,04517;\; \hat{\sigma}^2=0,003004$ & 0,04517 & 0,05481 & 0,379 \\
+client05 & RTT UL (s) & $\mathcal{N}(\mu,\sigma^2)$ & $\hat{\mu}=0,02971;\; \hat{\sigma}^2=0,002231$ & 0,02971 & 0,04724 & 0,422 \\
+client05 & Perda ($X_t/1000$) & $\mathrm{Bin}(1000,p)$ & $\hat{p}=0,063077$ ($x_{\mathrm{tot}}=30.403$) & 63,08 & 7,69 & --- \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

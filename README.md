@@ -4,18 +4,38 @@
 **Professora:** Rosa Maria Meri Leão  
 **Autora:** Alice Duarte  
 
-## Descrição
+## Estrutura do Repositório
 
-Este repositório contém a análise estatística completa, modelagem paramétrica (MLE e Inferência Bayesiana com *priors* conjugadas) e testes de hipótese via Razão de Verossimilhanças (LRT) sobre o conjunto de medições de desempenho de rede **M-Lab NDT** (`ndt_tests_tratado.csv`), comparando em profundidade os clientes `client01` e `client05`.
+O projeto separa integralmente o **código reprodutível**, os **dados** e o **relatório acadêmico em LaTeX**:
 
-## Arquivos
+```text
+trabalho-final-coe241/
+├── dados/
+│   └── ndt_tests_tratado.csv              # Base M-Lab NDT (agosto de 2025)
+├── codigo/
+│   └── analise_coe241_cos868.ipynb        # Notebook de código que executa todas as análises e exporta figuras e tabelas LaTeX
+└── relatorio/
+    ├── main.tex                           # Relatório completo em LaTeX (Partes 1 e 2 + Apêndice A)
+    ├── figuras/                           # 9 figuras em alta resolução geradas pelo notebook
+    └── tabelas/                           # 15 tabelas booktabs (.tex) geradas automaticamente pelo notebook
+```
 
-- [`projeto_coe241_cos868.ipynb`](projeto_coe241_cos868.ipynb): *Jupyter Notebook* completo (Partes 1 e 2) em português, com derivações matemáticas em LaTeX, tabelas descritivas (13 clientes e 7 servidores), gráficos diagnósticos e resultados executados.
-- [`ndt_tests_tratado.csv`](ndt_tests_tratado.csv): Base de dados original utilizada na análise (7.087 registros de agosto de 2025; 7.080 válidos após remoção de sentinelas negativas).
-
-## Como Executar
+## Como Reproduzir as Análises (Código)
 
 ```bash
 pip install numpy pandas scipy matplotlib seaborn jupyter
-jupyter notebook projeto_coe241_cos868.ipynb
+cd codigo
+jupyter notebook analise_coe241_cos868.ipynb
 ```
+
+Ao executar todas as células de `codigo/analise_coe241_cos868.ipynb`, todas as figuras (`relatorio/figuras/*.png`) e tabelas (`relatorio/tabelas/*.tex`) são regeneradas automaticamente sem necessidade de edição manual.
+
+## Como Compilar o Relatório em LaTeX
+
+- **Overleaf (recomendado):** importe este repositório diretamente do GitHub (ou faça upload da pasta `relatorio/` compactada em `.zip`), defina `relatorio/main.tex` como documento principal com compilador **pdfLaTeX** e clique em **Recompile**.
+- **Localmente (TeX Live / MiKTeX):**
+  ```bash
+  cd relatorio
+  pdflatex main.tex
+  pdflatex main.tex
+  ```

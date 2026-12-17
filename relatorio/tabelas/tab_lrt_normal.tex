@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Resultados do Teste LRT Normal--Normal para RTT (\texttt{client01}, $n_A=476$ vs. \texttt{client05}, $n_B=482$; $\alpha=0{,}05$).}
+\label{tab:lrt_normal}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrcc}
+\toprule
+Variável & $\bar{Y}_A$ (s) & $\bar{Y}_B$ (s) & Dif. (ms) & $\hat{\sigma}^2_{\mathrm{MLE}}$ & $W_{\mathrm{obs}}$ & $\chi^2_{1,\,0{,}95}$ & p-valor (LRT) & Decisão & p-valor (MWU) \\
+\midrule
+RTT Download (s) & 0,04490 & 0,04517 & -0,27 & 0,002943 & 0,0059 & 3,8415 & 0,9388 & \textbf{Não rejeita $H_0$} & $4,86 \times 10^{-8}$ \\
+RTT Upload (s) & 0,03130 & 0,02971 & 1,60 & 0,002199 & 0,2781 & 3,8415 & 0,5979 & \textbf{Não rejeita $H_0$} & $6,71 \times 10^{-25}$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

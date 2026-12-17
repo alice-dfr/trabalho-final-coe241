@@ -1,0 +1,24 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Avaliação da distribuição preditiva posterior frente ao conjunto de teste (30\%: $n_{\mathrm{teste}}=143$ para \texttt{client01}, $n_{\mathrm{teste}}=145$ para \texttt{client05}).}
+\label{tab:bayes_preditiva}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+Cliente & Variável & Média Pred. & Média Teste & Erro Média & Var. Pred. & Var. Teste & DP Pred./Teste \\
+\midrule
+client01 & Throughput DL (Mbps) & 660,05 & 627,69 & 5,15\% & 209.270,8 & 121.621,8 & 1,31 \\
+client01 & Throughput UL (Mbps) & 716,23 & 708,97 & 1,03\% & 147.498,2 & 86.215,2 & 1,31 \\
+client01 & RTT DL (s) & 0,04386 & 0,04731 & -7,29\% & 0,002921 & 0,002819 & 1,02 \\
+client01 & RTT UL (s) & 0,03144 & 0,03101 & 1,38\% & 0,002185 & 0,002150 & 1,01 \\
+client01 & Perda ($X_t/1000$) & 5,77 & 3,96 & 45,90\% & 5,76 & 126,43 & 0,21 \\
+client05 & Throughput DL (Mbps) & 311,73 & 304,43 & 2,40\% & 86.730,1 & 109.455,4 & 0,89 \\
+client05 & Throughput UL (Mbps) & 347,28 & 348,86 & -0,45\% & 106.496,8 & 125.577,1 & 0,92 \\
+client05 & RTT DL (s) & 0,04466 & 0,04636 & -3,69\% & 0,002857 & 0,003387 & 0,92 \\
+client05 & RTT UL (s) & 0,03000 & 0,02907 & 3,20\% & 0,002161 & 0,002426 & 0,94 \\
+client05 & Perda ($X_t/1000$) & 63,43 & 62,26 & 1,89\% & 59,59 & 2.796,76 & 0,15 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

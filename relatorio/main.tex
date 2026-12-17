@@ -1,0 +1,485 @@
+\documentclass[11pt,a4paper]{article}
+
+% Codificação, idioma e tipografia
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% Layout e margens
+\usepackage[a4paper,top=2.2cm,bottom=2.2cm,left=2.2cm,right=2.2cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+% Matemática e teoremas
+\usepackage{amsmath,amssymb,amsthm}
+
+% Tabelas, figuras e cores
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+
+% Cores acadêmicas discretas
+\definecolor{navy}{RGB}{27,38,49}
+\definecolor{accent}{RGB}{31,119,180}
+\definecolor{softgray}{RGB}{245,247,249}
+
+% Links e metadados PDF
+\usepackage[
+    colorlinks=true,
+    linkcolor=navy,
+    urlcolor=accent,
+    citecolor=navy,
+    pdftitle={Análise Estatística, Modelagem Probabilística e Testes de Hipótese em Medições M-Lab NDT},
+    pdfauthor={Alice Duarte}
+]{hyperref}
+
+% Cabeçalho e rodapé
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray} COE241 / COS868 (2026/2) --- Trabalho Prático}
+\fancyhead[R]{\small\color{gray} Alice Duarte}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Legendas mais limpas
+\captionsetup{
+    font=small,
+    labelfont=bf,
+    skip=6pt
+}
+
+\begin{document}
+
+% ==============================================================================
+% CAPA / TÍTULO
+% ==============================================================================
+\begin{titlepage}
+    \centering
+    \vspace*{1.2cm}
+    {\large\textsc{Universidade Federal do Rio de Janeiro --- UFRJ}}\\[0.3cm]
+    {\normalsize COE241 -- Estatística e Modelos Probabilísticos / COS868 -- Probabilidade e Estatística para Aprendizado de Máquina}\\[0.2cm]
+    {\normalsize Período Letivo: 2026/2}\\[2.2cm]
+
+    \rule{\linewidth}{0.8pt}\\[0.5cm]
+    {\LARGE\bfseries\color{navy} Análise Estatística, Modelagem Probabilística e Testes de Hipótese em Medições de Desempenho de Rede (M-Lab NDT)}\\[0.35cm]
+    {\large\color{gray} Partes 1 e 2: Análise Exploratória, Estimação MLE, Inferência Bayesiana Conjugada e Testes da Razão de Verossimilhanças (LRT)}\\[0.3cm]
+    \rule{\linewidth}{0.8pt}\\[2.0cm]
+
+    \begin{tabular}{rl}
+        \textbf{Autora:} & Alice Duarte \\
+        \textbf{Professora:} & Rosa Maria Meri Leão \\
+        \textbf{Dataset:} & \texttt{ndt\_tests\_tratado.csv} (M-Lab NDT, agosto de 2025) \\
+        \textbf{Clientes Modelados:} & \texttt{client01} (Grupo A) e \texttt{client05} (Grupo B) \\
+        \textbf{Código-Fonte:} & \url{https://github.com/alice-dfr/trabalho-final-coe241}
+    \end{tabular}
+
+    \vfill
+    \begin{minipage}{0.92\textwidth}
+        \small
+        \textbf{Resumo.} Este relatório apresenta uma investigação estatística completa sobre 7.080 medições válidas de desempenho de rede coletadas pela plataforma \textit{Measurement Lab Network Diagnostic Tool} (M-Lab NDT) envolvendo 13 clientes e 7 servidores. Na Parte~1, realiza-se análise exploratória estratificada por cliente e servidor, selecionando-se o par contrastante \texttt{client01} ($n=476$) e \texttt{client05} ($n=482$) para modelagem paramétrica via Máxima Verossimilhança (MLE) e Inferência Bayesiana com \textit{priors} conjugadas (Gama--Gama para \textit{throughput}, Normal--Normal para RTT e Beta--Binomial para perda de pacotes) avaliadas em partição 70\% treino / 30\% teste. Na Parte~2, derivam-se algebricamente e aplicam-se os Testes da Razão de Verossimilhanças (LRT) ao nível $\alpha = 0{,}05$. Os resultados comprovam que \texttt{client01} e \texttt{client05} operam no mesmo patamar médio de latência ($W_{\mathrm{RTT}} = 0{,}0059$, $p = 0{,}9388$, não rejeitando $H_0$), mas diferem drasticamente em vazão ($W_{\mathrm{DL}} = 160{,}47$, $p = 8{,}91 \times 10^{-37}$, rejeitando $H_0$), o que decorre da taxa de perda de pacotes $12\times$ maior em \texttt{client05} ($6{,}31\%$ vs.\ $0{,}52\%$).
+    \end{minipage}
+    \vspace*{1.0cm}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ==============================================================================
+% PARTE 1
+% ==============================================================================
+\section*{Parte 1: Exploração, Modelagem Paramétrica e Inferência Bayesiana}
+\addcontentsline{toc}{section}{Parte 1: Exploração, Modelagem Paramétrica e Inferência Bayesiana}
+
+\section{Introdução}
+
+A avaliação quantitativa de redes de computadores exige ferramentas probabilísticas capazes de lidar com forte assimetria, multimodalidade induzida por roteamento e caudas pesadas. Métricas fundamentais de desempenho --- vazão (\textit{throughput}) de \textit{download} e \textit{upload}, tempo de ida e volta (\textit{Round-Trip Time} -- RTT) e taxa de perda de pacotes --- interagem de forma não linear por meio do controle de congestionamento do protocolo TCP.
+
+Neste trabalho, aplicamos técnicas de Análise Exploratória de Dados (EDA), Estimação por Máxima Verossimilhança (MLE), Inferência Bayesiana com famílias conjugadas e Testes de Hipótese via Razão de Verossimilhanças (LRT) sobre medições reais da plataforma \textbf{M-Lab NDT}. O relatório é acompanhado por código inteiramente reprodutível (\texttt{codigo/analise\_coe241\_cos868.ipynb}), que gera automaticamente todas as figuras e tabelas aqui apresentadas.
+
+\subsection{Objetivos e Hipóteses Iniciais}
+Os objetivos centrais são: (i) caracterizar estatisticamente as cinco métricas de rede para todos os 13 clientes e 7 servidores; (ii) selecionar dois clientes contrastantes, propor modelos paramétricos candidatos e avaliar a aderência dos ajustes MLE; (iii) conduzir inferência bayesiana conjugada e avaliar a distribuição preditiva posterior em dados fora da amostra (30\% teste); e (iv) testar formalmente diferenças de \textit{throughput} e RTT entre os dois clientes por meio de testes LRT.
+
+Norteiam o estudo três hipóteses iniciais:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{H1 (Multimodalidade por roteamento):} a heterogeneidade geográfica entre servidores (locais de baixa latência vs.\ distantes de alta latência) deve produzir distribuições multimodais quando os testes de um cliente são agregados.
+    \item \textbf{H2 (Gargalo TCP por latência vs.\ perda):} conforme a dinâmica do TCP (ex.: relação de Mathis, $\text{Throughput} \propto \frac{\text{MSS}}{\text{RTT}\sqrt{p}}$), dois clientes com latência média semelhante podem apresentar vazões muito distintas caso difiram fortemente na perda de pacotes.
+    \item \textbf{H3 (Convergência assintótica MLE vs.\ Bayes):} sob amostras moderadas/grandes ($n > 300$) e \textit{priors} fracamente informativas, as médias posteriores bayesianas devem coincidir praticamente com os estimadores de máxima verossimilhança, ao passo que a influência da \textit{prior} (\textit{shrinkage}) só se destaca em regimes de poucos dados.
+\end{itemize}
+
+% ==============================================================================
+\section{Descrição do Dataset e Pré-processamento}
+
+O arquivo \texttt{dados/ndt\_tests\_tratado.csv} contém \textbf{7.087 medições} coletadas entre \textbf{1º e 30 de agosto de 2025} (UTC), envolvendo \textbf{13 clientes} (\texttt{client01} a \texttt{client13}) e \textbf{7 servidores} (\texttt{server01} a \texttt{server07}). A Tabela~\ref{tab:variaveis} resume as colunas e transformações adotadas.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Descrição das variáveis do dataset \texttt{ndt\_tests\_tratado.csv} e transformações de pré-processamento.}
+\label{tab:variaveis}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+Coluna Original & Descrição & Unidade Original & Transformação na Análise \\
+\midrule
+\texttt{timestamp} & Instante UTC da medição & ISO-8601 (\texttt{str}) & \texttt{datetime64[ns, UTC]} \\
+\texttt{download\_throughput\_bps} & Vazão de \textit{download} & bits/s (\texttt{bps}) & \textbf{Mbps} ($\div 10^6$) \\
+\texttt{upload\_throughput\_bps} & Vazão de \textit{upload} & bits/s (\texttt{bps}) & \textbf{Mbps} ($\div 10^6$) \\
+\texttt{rtt\_download\_sec} & RTT no \textit{download} & segundos (\texttt{s}) & \texttt{s} na modelagem (\texttt{ms} nos gráficos) \\
+\texttt{rtt\_upload\_sec} & RTT no \textit{upload} & segundos (\texttt{s}) & \texttt{s} na modelagem (\texttt{ms} nos gráficos) \\
+\texttt{packet\_loss\_percent} & Perda de pacotes & percentual $[0,100]$ & Fração $p_t = \text{perda}/100 \in [0,1]$ \\
+\texttt{client}, \texttt{server} & Identificadores anonimizados & categórica (13 e 7) & Mantidos sem alteração \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\paragraph{Tratamento de valores inválidos e escala.}
+Não há valores ausentes (\texttt{NaN}) na base original, porém a inspeção revelou \textbf{7 registros (0,099\%)} com valores sentinela negativos indicando falhas de coleta: 5 testes com falha de \textit{download} (\texttt{download\_throughput\_bps = -1}, \texttt{rtt\_download\_sec = -0,001}, \texttt{packet\_loss\_percent = -1}) e 2 testes com falha de \textit{upload} (\texttt{upload\_throughput\_bps = -1}, \texttt{rtt\_upload\_sec = -1}). Como valores negativos violam o domínio físico e o suporte estritamente positivo da distribuição Gama, esses 7 registros foram removidos, resultando em \textbf{7.080 observações válidas} (99,90\% dos dados). Na base limpa, \texttt{packet\_loss\_percent} varia de $0{,}00\%$ a $22{,}39\%$, com $20{,}76\%$ de zeros exatos.
+
+Quanto à conversão do \textit{throughput} de \texttt{bps} para \texttt{Mbps}, ressalta-se que na parametrização $\mathrm{Gama}(k,\beta)$ a reescala $Y_{\mathrm{Mbps}} = Y_{\mathrm{bps}}/10^6$ preserva exatamente o parâmetro de forma $k$, multiplica a taxa $\beta$ por $10^6$ e mantém invariantes os \textit{QQ-plots}, os erros relativos preditivos e a estatística LRT $W = -2\log\Lambda$, evitando problemas numéricos com $\beta \sim 10^{-9}$.
+
+% ==============================================================================
+\section{Análise Exploratória de Dados (EDA)}
+
+\subsection{Estatísticas Descritivas por Cliente e por Servidor}
+
+Calculamos média, mediana, variância, desvio padrão e sete quantis ($q_{0{,}05}, q_{0{,}25}, q_{0{,}50}, q_{0{,}75}, q_{0{,}90}, q_{0{,}95}, q_{0{,}99}$) para todas as cinco variáveis, estratificados para os 13 clientes e os 7 servidores. Todas as 10 tabelas descritivas completas encontram-se no \textbf{Apêndice~\ref{ap:eda}} (Tabelas~\ref{tab:eda_clientes_dl} a~\ref{tab:eda_servidores_loss}).
+
+\paragraph{Justificativa dos quantis escolhidos.}
+Em redes de computadores, médias isoladas ocultam assimetrias severas. Os quantis inferiores ($q_{0{,}05}$ e $q_{0{,}25}$) caracterizam o \textit{piso de vazão} vivenciado em rotas congestionadas ou distantes; o trio central ($q_{0{,}25}, q_{0{,}50}, q_{0{,}75}$) mede a tendência central robusta e o intervalo interquartil (IQR); e os quantis superiores ($q_{0{,}90}, q_{0{,}95}, q_{0{,}99}$) quantificam a \textit{latência de cauda} (\textit{tail latency}) e picos de perda, parâmetros críticos para SLAs e QoS.
+
+\paragraph{Principais achados entre servidores e clientes.}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Dois patamares nítidos de servidores (Tabelas~\ref{tab:eda_servidores_dl}--\ref{tab:eda_servidores_loss}):} os servidores \texttt{server01}, \texttt{server02} e \texttt{server03} correspondem a destinos locais/regionais com RTT médio de \textit{download} de $11{,}3\text{--}11{,}5\text{ ms}$ (desvio padrão $\approx 2{,}3\text{--}2{,}5\text{ ms}$) e alta vazão média ($637\text{--}642\text{ Mbps}$). Em contrapartida, \texttt{server04}, \texttt{server05} e \texttt{server06} são servidores distantes/internacionais com RTT médio de $123\text{--}129\text{ ms}$ ($q_{0{,}95} > 228\text{ ms}$) e vazão média reduzida para $197\text{--}206\text{ Mbps}$. Já o \texttt{server07} concentra 52,9\% de todos os testes ($n=3.744$), combinando alta vazão média ($585{,}5\text{ Mbps}$) e latência de \textit{upload} muito baixa ($7{,}6\text{ ms}$).
+    \item \textbf{Perfis heterogêneos entre os 13 clientes (Tabelas~\ref{tab:eda_clientes_dl}--\ref{tab:eda_clientes_loss}):} clientes como \texttt{client01}--\texttt{client04}, \texttt{client06}, \texttt{client07} e \texttt{client09} mantêm vazões médias de \textit{download} elevadas ($584\text{--}650\text{ Mbps}$, medianas $>800\text{ Mbps}$) e perda baixa ($<0{,}85\%$). Por outro lado, \texttt{client05} e \texttt{client08} exibem perdas médias elevadíssimas ($6{,}31\%$ e $5{,}06\%$) e vazões médias derrubadas para $309{,}5$ e $233{,}9\text{ Mbps}$, mesmo operando com RTTs médios semelhantes ($45{,}2$ e $54{,}4\text{ ms}$). Os clientes \texttt{client10} e \texttt{client12} apresentam enlaces assimétricos (baixo \textit{upload}) e maior RTT internacional ($\sim 87\text{ ms}$), enquanto \texttt{client11} e \texttt{client13} exibem baixa latência ($\sim 12\text{ ms}$) em todos os servidores, com forte \textit{traffic shaping} no \texttt{client13} ($593{,}9 \pm 22{,}0\text{ Mbps}$).
+\end{itemize}
+
+\subsection{Seleção Justificada dos Dois Clientes: \texttt{client01} e \texttt{client05}}
+
+Para a análise gráfica detalhada, modelagem paramétrica (Parte~1) e testes de hipótese LRT (Parte~2), selecionamos o par \textbf{\texttt{client01}} ($n = 476$) e \textbf{\texttt{client05}} ($n = 482$):
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Contraste extremo em vazão e perda:} \texttt{client01} possui a maior vazão média de \textit{download} ($650{,}33\text{ Mbps}$) e \textit{upload} ($714{,}05\text{ Mbps}$) do conjunto, com perda média de apenas $0{,}52\%$. Em contraste, \texttt{client05} tem a maior perda média ($6{,}31\%$, mediana $8{,}28\%$) --- mais de $12\times$ superior --- e vazão média reduzida a menos da metade ($309{,}53\text{ Mbps}$ no \textit{download}; $347{,}75\text{ Mbps}$ no \textit{upload}).
+    \item \textbf{Controle natural de latência e homoscedasticidade:} ambos compartilham RTT médio e desvio padrão praticamente idênticos ($44{,}90 \pm 53{,}73\text{ ms}$ em \texttt{client01} vs.\ $45{,}17 \pm 54{,}86\text{ ms}$ em \texttt{client05}), além de tamanhos amostrais equilibrados e cobertura dos 7 servidores. Isso proporciona um cenário estatístico exemplar na Parte~2: forte rejeição de $H_0$ em \textit{throughput}, não rejeição de $H_0$ em RTT e excelente aderência à premissa de variâncias iguais ($\sigma_A \approx \sigma_B$) do LRT Normal--Normal.
+\end{enumerate}
+
+\subsection{Análise Gráfica Exploratória}
+
+As Figuras~\ref{fig:hist_eda}, \ref{fig:box_cli}, \ref{fig:box_srv} e~\ref{fig:scatter} apresentam, respectivamente, os histogramas comparativos, os \textit{boxplots} globais, a estratificação por servidor e os diagramas de dispersão para \texttt{client01} e \texttt{client05}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/fig01_histogramas_eda.png}
+    \caption{Histogramas comparativos das cinco métricas de rede para \texttt{client01} e \texttt{client05} (linhas tracejadas indicam as médias amostrais).}
+    \label{fig:hist_eda}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/fig02_boxplots_clientes.png}
+    \caption{Boxplots comparativos das cinco variáveis de interesse para \texttt{client01} e \texttt{client05}.}
+    \label{fig:box_cli}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/fig03_boxplots_servidores.png}
+    \caption{RTT de \textit{download} e vazão de \textit{download} estratificados por servidor, evidenciando a origem física da bimodalidade.}
+    \label{fig:box_srv}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/fig04_scatter_gargalos.png}
+    \caption{Gráficos de dispersão: vazão de \textit{download} versus RTT de \textit{download} (esquerda) e versus perda de pacotes (direita), com correlações de Pearson ($r$) e Spearman ($\rho$).}
+    \label{fig:scatter}
+\end{figure}
+
+Os gráficos confirmam diretamente as hipóteses H1 e H2:
+\begin{itemize}[leftmargin=1.5em]
+    \item A Figura~\ref{fig:box_srv} demonstra que a bimodalidade observada nos histogramas de RTT e \textit{throughput} provém da alternância entre servidores locais (\texttt{server01}--\texttt{server03} e maioria dos testes no \texttt{server07}, $\approx 4\text{--}11\text{ ms}$) e servidores distantes (\texttt{server04}--\texttt{server06}, $\approx 116\text{--}122\text{ ms}$).
+    \item A Figura~\ref{fig:scatter} expõe dois regimes de gargalo distintos: em \texttt{client01}, a vazão apresenta correlação linear fortíssima com o RTT ($r = -0{,}966$) e desprezível com a perda ($r = -0{,}123$), típico de enlace saudável limitado pelo produto banda-atraso. Em \texttt{client05}, ocorre o inverso: a correlação com o RTT cai para $r = -0{,}396$, enquanto a correlação com a perda de pacotes salta para $r = -0{,}731$, aprisionando a vazão perto de $105\text{ Mbps}$ sempre que a perda supera $\sim 4\%$, mesmo em servidores locais.
+\end{itemize}
+
+\subsection{Definição dos Modelos Paramétricos Candidatos}
+
+Seguindo a formulação da Seção~4 do enunciado e viabilizando a conjugação exata na inferência bayesiana, definimos os modelos paramétricos candidatos resumidos na Tabela~\ref{tab:modelos_cand}.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Modelos paramétricos candidatos selecionados para cada variável de interesse.}
+\label{tab:modelos_cand}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+Variável & Modelo Candidato & Parâmetros & Justificativa e Ressalva \\
+\midrule
+Throughput Download (\texttt{Mbps}) & $\mathrm{Gama}(k,\beta)$ & forma $k>0$, taxa $\beta>0$ & Suporte $(0,\infty)$, assimétrica; conjugada Gama--Gama para $\beta$. \\
+Throughput Upload (\texttt{Mbps}) & $\mathrm{Gama}(k,\beta)$ & forma $k>0$, taxa $\beta>0$ & Mesma física positiva/assimétrica do \textit{download}. \\
+RTT Download (\texttt{s}) & $\mathcal{N}(\mu,\sigma^2)$ & média $\mu$, variância $\sigma^2>0$ & Conjugação Normal--Normal para $\mu$; ressalva de bimodalidade e suporte $\mathbb{R}$. \\
+RTT Upload (\texttt{s}) & $\mathcal{N}(\mu,\sigma^2)$ & média $\mu$, variância $\sigma^2>0$ & Mesma especificação da Seção~4.1, com idêntica ressalva. \\
+Perda de Pacotes ($X_t$) & $\mathrm{Binomial}(n_t,p)$ & $n_t=1000$ fixo, $p\in[0,1]$ & $X_t = \mathrm{round}(1000\,p_t)$; conjugação Beta--Binomial; sujeita a superdispersão. \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+% ==============================================================================
+\section{Modelagem e Inferência Estatística}
+
+\subsection{Estimação por Máxima Verossimilhança (MLE)}
+
+Para amostras i.i.d.\ de tamanho $n$, os estimadores $\hat{\boldsymbol{\theta}}_{\mathrm{MLE}}$ dos três modelos são:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Gama$(k,\beta)$:} $\hat{\beta}_{\mathrm{MLE}} = \hat{k}_{\mathrm{MLE}}/\bar{y}$, onde $\hat{k}_{\mathrm{MLE}}$ resolve numericamente $\log k - \psi(k) = \log\bar{y} - \frac{1}{n}\sum_{i=1}^n \log y_i$ (sendo $\psi$ a função digama).
+    \item \textbf{Normal$\mathcal{N}(\mu,\sigma^2)$:} $\hat{\mu}_{\mathrm{MLE}} = \bar{r} = \frac{1}{n}\sum_{i=1}^n r_i$ e $\hat{\sigma}^2_{\mathrm{MLE}} = \frac{1}{n}\sum_{i=1}^n (r_i - \bar{r})^2$.
+    \item \textbf{Binomial$(n_t, p)$ com $n_t = 1000$ fixo:} $x_{\mathrm{tot}} = \sum_{t=1}^n \mathrm{round}(n_t p_t)$, $n_{\mathrm{tot}} = n \cdot n_t$ e $\hat{p}_{\mathrm{MLE}} = x_{\mathrm{tot}} / n_{\mathrm{tot}}$.
+\end{itemize}
+
+A Tabela~\ref{tab:mle_resumo} reúne as estimativas numéricas para todas as cinco variáveis de \texttt{client01} ($n_{\mathrm{tot}} = 476.000$ pacotes) e \texttt{client05} ($n_{\mathrm{tot}} = 482.000$ pacotes), e as Figuras~\ref{fig:mle_c01} e~\ref{fig:mle_c05} mostram os respectivos diagnósticos de ajuste (histograma + PDF/PMF ajustada e \textit{QQ-plot}).
+
+\input{tabelas/tab_mle_resumo.tex}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.94\textwidth]{figuras/fig05_mle_client01.png}
+    \caption{Diagnósticos de ajuste MLE para \texttt{client01} ($n=476$): histograma com densidade/PMF ajustada (esquerda) e \textit{QQ-plot} (direita) para as cinco variáveis.}
+    \label{fig:mle_c01}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.94\textwidth]{figuras/fig06_mle_client05.png}
+    \caption{Diagnósticos de ajuste MLE para \texttt{client05} ($n=482$): histograma com densidade/PMF ajustada (esquerda) e \textit{QQ-plot} (direita) para as cinco variáveis.}
+    \label{fig:mle_c05}
+\end{figure}
+
+\paragraph{Diagnóstico crítico da qualidade do ajuste.}
+Os gráficos diagnósticos evidenciam limitações estruturais relevantes dos modelos unimodais simples:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Throughput (Gama):} reproduz exatamente a média amostral ($\hat{k}/\hat{\beta}=\bar{y}$) e respeita o suporte positivo, mas o formato em ``S'' nos \textit{QQ-plots} (KS entre $0{,}325$ e $0{,}379$) reflete a incapacidade de uma Gama unimodal acomodar simultaneamente o modo local ($\sim 900\text{ Mbps}$) e o modo distante/congestionado ($\sim 105\text{--}170\text{ Mbps}$).
+    \item \textbf{RTT (Normal):} os \textit{QQ-plots} exibem um degrau acentuado entre $\approx 0{,}01\text{ s}$ e $\approx 0{,}12\text{ s}$ (KS entre $0{,}379$ e $0{,}422$). Ademais, como $\hat{\sigma} > \hat{\mu}$, a densidade gaussiana atribui massa positiva a tempos fisicamente impossíveis ($\text{RTT} < 0$).
+    \item \textbf{Perda de Pacotes (Binomial):} a PMF ajustada é muito estreita ($\mathrm{DP} = 2{,}28$ pacotes em \texttt{client01} e $7{,}69$ em \texttt{client05}) frente à dispersão empírica ($16{,}7$ e $53{,}0$ pacotes), caracterizando forte \textbf{superdispersão} (\textit{overdispersion}): a taxa de perda varia substancialmente entre testes, violando a premissa de $p$ constante.
+\end{enumerate}
+
+% ==============================================================================
+\subsection{Inferência Bayesiana com Priors Conjugadas (70\% Treino / 30\% Teste)}
+
+Dividimos os dados de cada cliente em \textbf{70\% treino} ($n_{\mathrm{treino}} = 333$ para \texttt{client01}; $n_{\mathrm{treino}} = 337$ para \texttt{client05}, com semente \texttt{random\_state=42}) e \textbf{30\% teste} ($n_{\mathrm{teste}} = 143$ e $145$). Os parâmetros tratados como conhecidos ($\sigma^2$ e $k$) foram estimados exclusivamente no conjunto de treino para evitar vazamento de informação.
+
+\paragraph{Priors, posteriors e preditivas posteriores.}
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Normal--Normal (RTT DL e UL):} com $\sigma^2 = \hat{\sigma}^2_{\mathrm{MLE,treino}}$ conhecida, adotamos a \textit{prior} fracamente informativa $\mu \sim \mathcal{N}(\mu_0, \tau_0^2)$ com $\mu_0 = 0{,}05\text{ s}$ ($50\text{ ms}$) e $\tau_0 = 0{,}10\text{ s}$ (cobrindo confortavelmente latências típicas da Internet). A posterior é $\mu \mid \mathbf{r} \sim \mathcal{N}(\mu_n, \tau_n^2)$ com
+    \[
+        \tau_n^2 = \left(\frac{1}{\tau_0^2} + \frac{n}{\sigma^2}\right)^{-1}, \qquad
+        \mu_n = \tau_n^2\left(\frac{\mu_0}{\tau_0^2} + \frac{n\bar{r}}{\sigma^2}\right),
+    \]
+    e a distribuição preditiva posterior é $R_{\mathrm{novo}} \mid \mathbf{r} \sim \mathcal{N}(\mu_n,\; \sigma^2 + \tau_n^2)$.
+
+    \item \textbf{Beta--Binomial (Perda de Pacotes):} com $n_t = 1000$ pacotes/teste ($n_{\mathrm{tot}} = 333.000$ em \texttt{client01} e $337.000$ em \texttt{client05} no treino), escolhemos a \textit{prior} não informativa uniforme $p \sim \mathrm{Beta}(a_0=1,\; b_0=1)$. A posterior é $p \mid D \sim \mathrm{Beta}(a_n, b_n)$ com $a_n = 1 + x_{\mathrm{tot}}$ e $b_n = 1 + (n_{\mathrm{tot}} - x_{\mathrm{tot}})$. Para um novo teste de $n_\star = 1000$ pacotes, a preditiva posterior Beta--Binomial possui momentos:
+    \[
+        \mathbb{E}[X_{\mathrm{novo}} \mid D] = n_\star \frac{a_n}{a_n + b_n}, \qquad
+        \mathrm{Var}(X_{\mathrm{novo}} \mid D) = n_\star \frac{a_n b_n (a_n + b_n + n_\star)}{(a_n + b_n)^2 (a_n + b_n + 1)}.
+    \]
+
+    \item \textbf{Gama--Gama (Throughput DL e UL em Mbps):} com $k = \hat{k}_{\mathrm{MLE,treino}}$ fixo, adotamos a \textit{prior} fracamente informativa $\beta \sim \mathrm{Gama}(a_0 = 1{,}0,\; b_0 = 0{,}01)$ (média a priori $100$ e desvio padrão $100$, peso desprezível frente a $n\hat{k} > 350$). A posterior é $\beta \mid \mathbf{y} \sim \mathrm{Gama}(a_n, b_n)$ com $a_n = a_0 + nk$ e $b_n = b_0 + \sum_{i=1}^n y_i$, e a preditiva posterior (Beta-Prime escalada) tem momentos:
+    \[
+        \mathbb{E}[Y_{\mathrm{novo}} \mid \mathbf{y}] = \frac{k\,b_n}{a_n - 1}, \qquad
+        \mathrm{Var}(Y_{\mathrm{novo}} \mid \mathbf{y}) = \frac{k(k + a_n - 1)\,b_n^2}{(a_n - 1)^2(a_n - 2)}.
+    \]
+\end{enumerate}
+
+As Tabelas~\ref{tab:bayes_mle_vs_bayes} e~\ref{tab:bayes_preditiva} e as Figuras~\ref{fig:pred_post} e~\ref{fig:post_sens} sintetizam a comparação MLE vs.\ Bayes, a avaliação preditiva no conjunto de teste e a sensibilidade à \textit{prior}.
+
+\input{tabelas/tab_bayes_mle_vs_bayes.tex}
+\input{tabelas/tab_bayes_preditiva.tex}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/fig07_preditiva_posterior.png}
+    \caption{Distribuição preditiva posterior comparada ao histograma e média real do conjunto de teste (30\%) para todas as cinco variáveis de \texttt{client01} e \texttt{client05}.}
+    \label{fig:pred_post}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/fig08_posteriors_sensibilidade.png}
+    \caption{Esquerda e centro: densidades posteriores de $\beta$ (Download) e $p$ (Perda) comparando \texttt{client01} e \texttt{client05}. Direita: sensibilidade da estimativa bayesiana de $\mu$ (RTT DL de \texttt{client01}) ao tamanho amostral $n$ sob \textit{prior} fraca vs.\ \textit{prior} informativa deslocada.}
+    \label{fig:post_sens}
+\end{figure}
+
+% ==============================================================================
+\section{Discussão e Conclusão --- Parte 1}
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{MLE vs.\ Inferência Bayesiana:} na Tabela~\ref{tab:bayes_mle_vs_bayes}, as diferenças relativas entre $\mathbb{E}[\theta\mid D]$ e $\hat{\theta}_{\mathrm{MLE}}$ ficam abaixo de $0{,}27\%$ em todos os casos (e abaixo de $0{,}06\%$ em RTT e perda), confirmando H3. Contudo, a abordagem bayesiana agrega quantificação completa de incerteza paramétrica e preditiva, e o painel direito da Figura~\ref{fig:post_sens} ilustra claramente o efeito regularizador (\textit{shrinkage}) de uma \textit{prior} informativa quando $n \le 20$, o qual se dissipa conforme $n$ cresce.
+    \item \textbf{Desempenho da Preditiva Posterior (Tabela~\ref{tab:bayes_preditiva}):} as médias preditivas mostraram excelente aderência ao conjunto de teste (erros de apenas $-0{,}45\%$ a $+5{,}16\%$ em \textit{throughput} e $-7{,}29\%$ a $+3{,}18\%$ em RTT; na perda de pacotes de \texttt{client05}, $63{,}43$ previstos vs.\ $62{,}26$ observados, erro de $+1{,}88\%$). Quanto à variância preditiva, o modelo Normal--Normal acompanhou muito bem o teste (razão DP entre $0{,}92$ e $1{,}02$), o Gama--Gama apresentou desvios moderados pela bimodalidade ($0{,}89$ a $1{,}31$), enquanto o Beta--Binomial subestimou severamente a variância empírica da perda (razão DP de $0{,}15\text{--}0{,}21$). Isso ocorre porque a agregação de $>330.000$ pacotes colapsa a incerteza sobre um único $p$ global, não capturando a variabilidade inter-testes (superdispersão).
+    \item \textbf{Limitações principais:} (i) unimodalidade frente à mistura de servidores locais/distantes; (ii) uso de $\sigma^2$ e $k$ fixos via \textit{plug-in}; (iii) suporte negativo da Normal para RTT; e (iv) premissa de $n_t=1000$ fixo e homogeneidade de $p$ entre sessões. Modelos de mistura ou hierárquicos estratificados por servidor seriam extensões naturais.
+\end{itemize}
+
+% ==============================================================================
+% PARTE 2
+% ==============================================================================
+\newpage
+\section*{Parte 2: Testes de Hipótese via Razão de Verossimilhanças (LRT)}
+\addcontentsline{toc}{section}{Parte 2: Testes de Hipótese via Razão de Verossimilhanças (LRT)}
+
+\section{Testes de Hipótese (LRT)}
+
+Com base nos resultados da EDA, comparamos formalmente o \textbf{Grupo A (\texttt{client01}, $n_A = 476$)} e o \textbf{Grupo B (\texttt{client05}, $n_B = 482$)} ao nível de significância $\alpha = 0{,}05$. Seja $n = n_A + n_B = 958$. Pelo Teorema de Wilks, sob $H_0$ e condições usuais de regularidade, a estatística $W = -2\log\Lambda$ segue assintoticamente uma distribuição qui-quadrado com $\nu = 2 - 1 = 1$ grau de liberdade, sendo o valor crítico $\chi^2_{1,\,0{,}95} = 3{,}8415$. Rejeitamos $H_0$ quando $W_{\mathrm{obs}} > 3{,}8415$ (ou $\text{p-valor} < 0{,}05$).
+
+\subsection{Teste LRT Gama--Gama para Throughput}
+
+Assumimos $Y_{gi} \mid \beta_g \sim \mathrm{Gama}(k, \beta_g)$ independentes ($g \in \{A,B\}$, $i=1,\dots,n_g$), com forma $k > 0$ comum e conhecida (estimada por MLE). Testamos:
+\[
+    H_0: \beta_A = \beta_B = \beta \qquad \text{vs.} \qquad H_1: \beta_A \neq \beta_B.
+\]
+Sejam $S_A = \sum_{i=1}^{n_A} y_{Ai} = n_A\bar{Y}_A$, $S_B = \sum_{i=1}^{n_B} y_{Bi} = n_B\bar{Y}_B$ e $\bar{Y} = \frac{n_A\bar{Y}_A + n_B\bar{Y}_B}{n_A + n_B}$.
+
+\subsubsection*{1. Verossimilhança sob $H_0$}
+\[
+    L_0(\beta) = \prod_{g\in\{A,B\}} \prod_{i=1}^{n_g} \frac{\beta^k}{\Gamma(k)} y_{gi}^{k-1} e^{-\beta y_{gi}}
+    = \frac{\beta^{nk}}{[\Gamma(k)]^n}\left(\prod_{g,i} y_{gi}^{k-1}\right) e^{-\beta n \bar{Y}}.
+\]
+Tomando o logaritmo e maximizando em $\beta$:
+\[
+    \ell_0(\beta) = nk\log\beta - n\log\Gamma(k) + (k-1)\sum_{g,i}\log y_{gi} - \beta n\bar{Y},
+\]
+\[
+    \frac{d\ell_0}{d\beta} = \frac{nk}{\beta} - n\bar{Y} = 0 \implies \hat{\beta}_0 = \frac{k}{\bar{Y}},
+\]
+com $\frac{d^2\ell_0}{d\beta^2} = -\frac{nk}{\beta^2} < 0$ (máximo global). Assim:
+\[
+    \ell_0(\hat{\beta}_0) = nk\log\!\left(\frac{k}{\bar{Y}}\right) - n\log\Gamma(k) + (k-1)\sum_{g,i}\log y_{gi} - nk.
+\]
+
+\subsubsection*{2. Verossimilhança sob $H_1$}
+\[
+    L_1(\beta_A, \beta_B) = \frac{\beta_A^{n_A k}\beta_B^{n_B k}}{[\Gamma(k)]^n}\left(\prod_{g,i} y_{gi}^{k-1}\right) \exp\!\big(-\beta_A n_A \bar{Y}_A - \beta_B n_B \bar{Y}_B\big).
+\]
+Maximizando $\ell_1(\beta_A,\beta_B)$ em relação a $\beta_A$ e $\beta_B$, obtemos $\hat{\beta}_A = k/\bar{Y}_A$ e $\hat{\beta}_B = k/\bar{Y}_B$, donde:
+\[
+    \ell_1(\hat{\beta}_A, \hat{\beta}_B) = n_A k\log\!\left(\frac{k}{\bar{Y}_A}\right) + n_B k\log\!\left(\frac{k}{\bar{Y}_B}\right) - n\log\Gamma(k) + (k-1)\sum_{g,i}\log y_{gi} - nk.
+\]
+
+\subsubsection*{3. Estatística da Razão de Verossimilhanças}
+Com $\Lambda = L_0(\hat{\beta}_0) / L_1(\hat{\beta}_A, \hat{\beta}_B)$ e $n = n_A + n_B$, todos os termos constantes se cancelam:
+\begin{align*}
+    W = -2\log\Lambda &= 2\Big[\ell_1(\hat{\beta}_A, \hat{\beta}_B) - \ell_0(\hat{\beta}_0)\Big] \\
+    &= 2k\left[n_A\log\!\left(\frac{k}{\bar{Y}_A}\right) + n_B\log\!\left(\frac{k}{\bar{Y}_B}\right) - (n_A + n_B)\log\!\left(\frac{k}{\bar{Y}}\right)\right] \\
+    &= 2k\left[n_A\log\!\left(\frac{\bar{Y}}{\bar{Y}_A}\right) + n_B\log\!\left(\frac{\bar{Y}}{\bar{Y}_B}\right)\right]. \tag*{$\blacksquare$}
+\end{align*}
+
+\subsubsection*{4. Resultados Numéricos (Throughput Download e Upload)}
+A Tabela~\ref{tab:lrt_gamma} apresenta os valores calculados para \textit{download} (teste principal) e \textit{upload} (complementar). Em ambos os casos, $W_{\mathrm{obs}} \gg 3{,}8415$ ($p < 10^{-36}$), levando à \textbf{rejeição contundente de $H_0$}. A decisão mantém-se inalterada mesmo variando $k$ entre os valores individuais dos grupos ($W \in [143{,}9;\; 268{,}8]$ no \textit{download}) e é plenamente corroborada pelo teste não paramétrico de Mann--Whitney~U.
+
+\input{tabelas/tab_lrt_gamma.tex}
+
+% ==============================================================================
+\subsection{Teste LRT Normal--Normal para RTT}
+
+Assumimos $Y_{gi} \mid \mu_g \sim \mathcal{N}(\mu_g, \sigma^2)$ independentes ($g\in\{A,B\}$), com variância comum $\sigma^2 > 0$ conhecida (estimada por MLE). Testamos:
+\[
+    H_0: \mu_A = \mu_B = \mu \qquad \text{vs.} \qquad H_1: \mu_A \neq \mu_B.
+\]
+
+\subsubsection*{1. Verossimilhança sob $H_0$}
+\[
+    L_0(\mu) = (2\pi\sigma^2)^{-n/2} \exp\!\left(-\frac{1}{2\sigma^2}\sum_{g\in\{A,B\}}\sum_{i=1}^{n_g}(y_{gi} - \mu)^2\right),
+\]
+cuja log-verossimilhança é maximizada em $\hat{\mu}_0 = \bar{Y} = \frac{n_A\bar{Y}_A + n_B\bar{Y}_B}{n_A + n_B}$.
+
+\subsubsection*{2. Verossimilhança sob $H_1$}
+\[
+    L_1(\mu_A, \mu_B) = (2\pi\sigma^2)^{-n/2} \exp\!\left(-\frac{1}{2\sigma^2}\left[\sum_{i=1}^{n_A}(y_{Ai}-\mu_A)^2 + \sum_{i=1}^{n_B}(y_{Bi}-\mu_B)^2\right]\right),
+\]
+maximizada em $\hat{\mu}_A = \bar{Y}_A$ e $\hat{\mu}_B = \bar{Y}_B$.
+
+\subsubsection*{3. Estatística da Razão de Verossimilhanças}
+Subtraindo as log-verossimilhanças maximizadas:
+\[
+    W = -2\log\Lambda = \frac{1}{\sigma^2}\left[\sum_{g\in\{A,B\}}\sum_{i=1}^{n_g}(y_{gi}-\bar{Y})^2 - \sum_{i=1}^{n_A}(y_{Ai}-\bar{Y}_A)^2 - \sum_{i=1}^{n_B}(y_{Bi}-\bar{Y}_B)^2\right].
+\]
+Pela decomposição da soma de quadrados, uma vez que $\sum_{i=1}^{n_g}(y_{gi}-\bar{Y}_g) = 0$:
+\[
+    \sum_{i=1}^{n_g}(y_{gi}-\bar{Y})^2 = \sum_{i=1}^{n_g}(y_{gi}-\bar{Y}_g)^2 + n_g(\bar{Y}_g - \bar{Y})^2, \qquad g\in\{A,B\}.
+\]
+Cancelando as parcelas intragrupos e usando $\bar{Y}_A - \bar{Y} = \frac{n_B}{n_A+n_B}(\bar{Y}_A - \bar{Y}_B)$ e $\bar{Y}_B - \bar{Y} = -\frac{n_A}{n_A+n_B}(\bar{Y}_A - \bar{Y}_B)$:
+\begin{align*}
+    W &= \frac{1}{\sigma^2}\Big[n_A(\bar{Y}_A - \bar{Y})^2 + n_B(\bar{Y}_B - \bar{Y})^2\Big] \\
+      &= \frac{1}{\sigma^2}\left[\frac{n_A n_B^2 + n_B n_A^2}{(n_A + n_B)^2}\right](\bar{Y}_A - \bar{Y}_B)^2
+       = \frac{1}{\sigma^2}\frac{n_A n_B}{n_A + n_B}(\bar{Y}_A - \bar{Y}_B)^2. \tag*{$\blacksquare$}
+\end{align*}
+
+\subsubsection*{4. Resultados Numéricos (RTT Download e Upload)}
+A Tabela~\ref{tab:lrt_normal} e a Figura~\ref{fig:lrt_chi2} apresentam os resultados numéricos e a posição de $W_{\mathrm{obs}}$ frente à distribuição assintótica $\chi^2_1$. Tanto no RTT de \textit{download} ($W_{\mathrm{obs}} = 0{,}0059$, $p = 0{,}9388$) quanto no de \textit{upload} ($W_{\mathrm{obs}} = 0{,}2781$, $p = 0{,}5979$), \textbf{não rejeitamos $H_0$} ao nível $\alpha = 0{,}05$.
+
+\input{tabelas/tab_lrt_normal.tex}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/fig09_lrt_chi2.png}
+    \caption{Distribuição assintótica $\chi^2_1$ sob $H_0$, região crítica ($\alpha = 0{,}05$, $W > 3{,}84$) e estatísticas observadas para os testes LRT de Throughput Download (esquerda) e RTT Download (direita).}
+    \label{fig:lrt_chi2}
+\end{figure}
+
+% ==============================================================================
+\section{Discussão, Conclusão e Limitações --- Parte 2}
+
+\paragraph{Interpretação conjunta.}
+O contraste entre os dois testes formaliza rigorosamente o diagnóstico de rede levantado na EDA: \texttt{client01} e \texttt{client05} não apresentam diferença estatisticamente significativa de latência média ($p = 0{,}9388$ em RTT de \textit{download}, diferença de apenas $-0{,}27\text{ ms}$), mas exibem diferença altamente significativa de vazão ($p = 8{,}91 \times 10^{-37}$, redução de $52{,}4\%$ na média de \textit{download} de \texttt{client05}). Conclui-se que a degradação de desempenho em \texttt{client05} não decorre de maior distância de roteamento, mas sim de sua perda de pacotes $12\times$ superior ($6{,}31\%$ vs.\ $0{,}52\%$), que comprime continuamente a janela de congestionamento TCP.
+
+\paragraph{Limitações dos modelos na Parte 2.}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Bimodalidade do RTT e divergência com o teste de Mann--Whitney U:} embora o LRT Normal--Normal não rejeite $H_0$ para as médias globais ($p = 0{,}9388$), o teste não paramétrico baseado em postos detecta diferença significativa ($p = 4{,}86 \times 10^{-8}$). Isso ocorre porque o salto de $\sim 110\text{ ms}$ entre servidores locais e distantes infla $\hat{\sigma}_{\mathrm{MLE}}$ para $54{,}25\text{ ms}$, reduzindo o poder do teste paramétrico para captar o pequeno deslocamento de $\approx 1\text{ ms}$ na mediana local ($11{,}0\text{ ms}$ vs.\ $10{,}0\text{ ms}$).
+    \item \textbf{Parâmetro de forma $k$ comum e fixo:} individualmente, $\hat{k}_A = 2{,}08$ difere de $\hat{k}_B = 1{,}11$. Como $W$ escala linearmente com $k$, um teste LRT irrestrito estimando $(k_A, \beta_A)$ e $(k_B, \beta_B)$ sob $H_1$ (ou \textit{bootstrap}) seria mais geral.
+    \item \textbf{Variância conhecida e independência:} assumir $\sigma^2$ conhecida via \textit{plug-in} e independência temporal ignora possíveis efeitos sazonais (horários de pico) e correlação por servidor alvo, sugerindo testes estratificados por servidor como trabalho futuro.
+\end{itemize}
+
+% ==============================================================================
+\section{Uso de Ferramentas de IA e Link para o Código}
+
+Em conformidade com as Seções~5.6 e~6.3 do enunciado:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Uso de ferramentas de IA:} utilizou-se um assistente de IA (Antigravity / Gemini) como apoio na estruturação modular do código Python/Jupyter, na organização da redação em LaTeX, na revisão das derivações algébricas e na padronização visual dos gráficos (\texttt{matplotlib}/\texttt{seaborn}). Todos os cálculos numéricos, tabelas e figuras foram gerados e validados integralmente por execução direta do código sobre o conjunto \texttt{ndt\_tests\_tratado.csv}.
+    \item \textbf{Link para o código e arquivos do projeto:} \url{https://github.com/alice-dfr/trabalho-final-coe241}
+    \begin{itemize}
+        \item \texttt{codigo/analise\_coe241\_cos868.ipynb}: \textit{Jupyter Notebook} reprodutível que executa todas as análises e exporta automaticamente as figuras (\texttt{relatorio/figuras/}) e tabelas LaTeX (\texttt{relatorio/tabelas/}).
+        \item \texttt{dados/ndt\_tests\_tratado.csv}: base de dados utilizada.
+        \item \texttt{relatorio/main.tex}: código-fonte deste relatório em LaTeX.
+    \end{itemize}
+\end{itemize}
+
+% ==============================================================================
+% APÊNDICE A --- TABELAS COMPLETAS DA EDA
+% ==============================================================================
+\newpage
+\appendix
+\section{Tabelas Descritivas Completas da EDA (13 Clientes e 7 Servidores)}
+\label{ap:eda}
+
+As Tabelas~\ref{tab:eda_clientes_dl} a~\ref{tab:eda_clientes_loss} apresentam as estatísticas descritivas das cinco métricas de rede para todos os 13 clientes (com \texttt{client01} e \texttt{client05} destacados em negrito), e as Tabelas~\ref{tab:eda_servidores_dl} a~\ref{tab:eda_servidores_loss} apresentam as mesmas estatísticas para todos os 7 servidores.
+
+\input{tabelas/tab_eda_clientes_dl.tex}
+\input{tabelas/tab_eda_clientes_ul.tex}
+\input{tabelas/tab_eda_clientes_rtt_dl.tex}
+\input{tabelas/tab_eda_clientes_rtt_ul.tex}
+\input{tabelas/tab_eda_clientes_loss.tex}
+
+\clearpage
+\input{tabelas/tab_eda_servidores_dl.tex}
+\input{tabelas/tab_eda_servidores_ul.tex}
+\input{tabelas/tab_eda_servidores_rtt_dl.tex}
+\input{tabelas/tab_eda_servidores_rtt_ul.tex}
+\input{tabelas/tab_eda_servidores_loss.tex}
+
+\end{document}

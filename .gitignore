@@ -1,6 +1,20 @@
+# Python / Jupyter
 .ipynb_checkpoints/
 __pycache__/
 *.pyc
+.mplcache/
+
+# OS
 .DS_Store
 Thumbs.db
-.mplcache/
+
+# LaTeX build artifacts
+relatorio/*.aux
+relatorio/*.log
+relatorio/*.out
+relatorio/*.toc
+relatorio/*.fls
+relatorio/*.fdb_latexmk
+relatorio/*.synctex.gz
+relatorio/*.lof
+relatorio/*.lot

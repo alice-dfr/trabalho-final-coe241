@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Resultados do Teste LRT Gama--Gama para Throughput (\texttt{client01}, $n_A=476$ vs. \texttt{client05}, $n_B=482$; $\alpha=0{,}05$).}
+\label{tab:lrt_gamma}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrcc}
+\toprule
+Variável & $\bar{Y}_A$ & $\bar{Y}_B$ & $\bar{Y}$ & $\hat{k}_{\mathrm{MLE}}$ & $W_{\mathrm{obs}}$ & $\chi^2_{1,\,0{,}95}$ & p-valor (LRT) & Decisão & p-valor (MWU) \\
+\midrule
+Throughput Download (Mbps) & 650,33 & 309,53 & 478,86 & 1,2414 & 160,47 & 3,8415 & $8,91 \times 10^{-37}$ & \textbf{Rejeita $H_0$} & $5,11 \times 10^{-66}$ \\
+Throughput Upload (Mbps) & 714,05 & 347,75 & 529,75 & 1,4213 & 172,77 & 3,8415 & $1,84 \times 10^{-39}$ & \textbf{Rejeita $H_0$} & $1,24 \times 10^{-61}$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
