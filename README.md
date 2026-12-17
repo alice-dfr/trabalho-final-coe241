@@ -2,7 +2,7 @@
 
 **Disciplina:** COE241 – Estatística e Modelos Probabilísticos / COS868 – Probabilidade e Estatística para Aprendizado de Máquina  
 **Professora:** Rosa Maria Meri Leão  
-**Autora:** Alice Duarte  
+**Autoras:** Alice Duarte Faria Ribeiro e Rafaella Lenzi Romano  
 
 ## Estrutura do Repositório
 
