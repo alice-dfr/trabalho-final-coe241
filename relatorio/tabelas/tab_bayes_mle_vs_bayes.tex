@@ -1,23 +1,23 @@
 \begin{table}[H]
 \centering
 \scriptsize
-\caption{Comparação entre estimativas pontuais MLE e Bayesianas ($\mathbb{E}[\theta \mid D]$) obtidas no conjunto de treino (70\%: $n_{\mathrm{treino}}=333$ para \texttt{client01}, $n_{\mathrm{treino}}=337$ para \texttt{client05}).}
+\caption{Comparação entre estimativas pontuais MLE e Bayesianas ($\mathbb{E}[\theta \mid D]$) obtidas no conjunto de treino (70\% iniciais em ordem cronológica: $n_{\mathrm{treino}}=333$ para \texttt{client01}, $n_{\mathrm{treino}}=337$ para \texttt{client05}).}
 \label{tab:bayes_mle_vs_bayes}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llllrrrrl}
 \toprule
 Cliente & Variável & Modelo & Parâm. & MLE & $\mathbb{E}[\theta\mid D]$ & DP Post. & Dif. Rel. & Posterior \\
 \midrule
-client01 & Throughput DL (Mbps) & Gama--Gama & $\beta$ & 0,003168 & 0,003173 & 0,000120 & 0,144\% & $\mathrm{Gama}(697,3;\;219.796,6)$ \\
-client01 & Throughput UL (Mbps) & Gama--Gama & $\beta$ & 0,004875 & 0,004879 & 0,000143 & 0,086\% & $\mathrm{Gama}(1.163,6;\;238.505,6)$ \\
-client01 & RTT DL (s) & Normal--Normal & $\mu$ & 0,043859 & 0,043865 & 0,002956 & 0,012\% & $\mathcal{N}(0,04386;\;8,74 \times 10^{-6})$ \\
-client01 & RTT UL (s) & Normal--Normal & $\mu$ & 0,031430 & 0,031442 & 0,002557 & 0,039\% & $\mathcal{N}(0,03144;\;6,54 \times 10^{-6})$ \\
-client01 & Perda ($X_t/1000$) & Beta--Binomial & $p$ & 0,005772 & 0,005775 & 0,000131 & 0,051\% & $\mathrm{Beta}(1.923;\;331.079)$ \\
-client05 & Throughput DL (Mbps) & Gama--Gama & $\beta$ & 0,003614 & 0,003624 & 0,000186 & 0,263\% & $\mathrm{Gama}(380,7;\;105.051,9)$ \\
-client05 & Throughput UL (Mbps) & Gama--Gama & $\beta$ & 0,003279 & 0,003288 & 0,000168 & 0,261\% & $\mathrm{Gama}(384,8;\;117.032,0)$ \\
-client05 & RTT DL (s) & Normal--Normal & $\mu$ & 0,044651 & 0,044655 & 0,002906 & 0,010\% & $\mathcal{N}(0,04466;\;8,44 \times 10^{-6})$ \\
-client05 & RTT UL (s) & Normal--Normal & $\mu$ & 0,029983 & 0,029995 & 0,002528 & 0,043\% & $\mathcal{N}(0,03000;\;6,39 \times 10^{-6})$ \\
-client05 & Perda ($X_t/1000$) & Beta--Binomial & $p$ & 0,063430 & 0,063433 & 0,000420 & 0,004\% & $\mathrm{Beta}(21.377;\;315.625)$ \\
+client01 & Throughput DL (Mbps) & Gama--Gama & $\beta$ & 0,003143 & 0,003148 & 0,000121 & 0,148\% & $\mathrm{Gama}(677,8;\;215.344,4)$ \\
+client01 & Throughput UL (Mbps) & Gama--Gama & $\beta$ & 0,004921 & 0,004925 & 0,000144 & 0,085\% & $\mathrm{Gama}(1.176,8;\;238.935,1)$ \\
+client01 & RTT DL (s) & Normal--Normal & $\mu$ & 0,045846 & 0,045849 & 0,003003 & 0,008\% & $\mathcal{N}(0,04585;\;9,02 \times 10^{-6})$ \\
+client01 & RTT UL (s) & Normal--Normal & $\mu$ & 0,030759 & 0,030771 & 0,002539 & 0,040\% & $\mathcal{N}(0,03077;\;6,45 \times 10^{-6})$ \\
+client01 & Perda ($X_t/1000$) & Beta--Binomial & $p$ & 0,005796 & 0,005799 & 0,000132 & 0,051\% & $\mathrm{Beta}(1.931;\;331.071)$ \\
+client05 & Throughput DL (Mbps) & Gama--Gama & $\beta$ & 0,010293 & 0,010311 & 0,000428 & 0,173\% & $\mathrm{Gama}(579,7;\;56.219,5)$ \\
+client05 & Throughput UL (Mbps) & Gama--Gama & $\beta$ & 0,010044 & 0,010060 & 0,000413 & 0,169\% & $\mathrm{Gama}(594,2;\;59.060,4)$ \\
+client05 & RTT DL (s) & Normal--Normal & $\mu$ & 0,046251 & 0,046255 & 0,003066 & 0,008\% & $\mathcal{N}(0,04625;\;9,40 \times 10^{-6})$ \\
+client05 & RTT UL (s) & Normal--Normal & $\mu$ & 0,031919 & 0,031932 & 0,002677 & 0,041\% & $\mathcal{N}(0,03193;\;7,16 \times 10^{-6})$ \\
+client05 & Perda ($X_t/1000$) & Beta--Binomial & $p$ & 0,089243 & 0,089246 & 0,000491 & 0,003\% & $\mathrm{Beta}(30.076;\;306.926)$ \\
 \bottomrule
 \end{tabular}
 }

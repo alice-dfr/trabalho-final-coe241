@@ -1,0 +1,20 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Estatística de Kolmogorov--Smirnov dos ajustes MLE (Gama para \textit{throughput}, Normal para RTT) na amostra global e dentro de cada estrato de servidores. Valores menores indicam melhor aderência.}
+\label{tab:ks_estratos}
+\begin{tabular}{llrrrrr}
+\toprule
+Cliente & Estrato & $n$ & Throughput DL & Throughput UL & RTT DL & RTT UL \\
+\midrule
+client01 & Global (todos) & 476 & 0,359 & 0,325 & 0,379 & 0,419 \\
+client01 & Locais (server01--03) & 120 & 0,394 & 0,372 & 0,288 & 0,156 \\
+client01 & server07 & 254 & 0,411 & 0,230 & 0,422 & 0,248 \\
+client01 & Distantes (server04--06) & 102 & 0,386 & 0,278 & 0,348 & 0,356 \\
+client05 & Global (todos) & 482 & 0,359 & 0,379 & 0,379 & 0,422 \\
+client05 & Locais (server01--03) & 107 & 0,398 & 0,403 & 0,270 & 0,173 \\
+client05 & server07 & 272 & 0,358 & 0,393 & 0,425 & 0,276 \\
+client05 & Distantes (server04--06) & 103 & 0,312 & 0,401 & 0,369 & 0,417 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,22 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Sensibilidade da preditiva posterior ao parâmetro tratado como conhecido ($k$ na Gama--Gama, $\sigma^2$ na Normal--Normal): estimado por MLE apenas no treino (escolha principal) ou com todos os dados do cliente, como na Seção~3.2 do enunciado. A \textit{posterior} usa sempre só o treino.}
+\label{tab:bayes_sens_plugin}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllrrrrrrr}
+\toprule
+Cliente & Variável & Parâm. & Treino & Todos & Média pred. (treino) & Média pred. (todos) & DP pred. (treino) & DP pred. (todos) & DP teste \\
+\midrule
+client01 & Throughput DL (Mbps) & $k$ & 2,033 & 2,079 & 646,68 & 646,68 & 454,6 & 449,5 & 342,5 \\
+client01 & Throughput UL (Mbps) & $k$ & 3,531 & 3,450 & 717,52 & 717,52 & 382,6 & 387,1 & 295,7 \\
+client01 & RTT DL (ms) & $\sigma$ (ms) & 54,82 & 53,67 & 45,85 & 45,85 & 54,90 & 53,75 & 51,00 \\
+client01 & RTT UL (ms) & $\sigma$ (ms) & 46,35 & 46,53 & 30,77 & 30,77 & 46,42 & 46,60 & 47,10 \\
+client05 & Throughput DL (Mbps) & $k$ & 1,717 & 1,113 & 166,82 & 166,82 & 127,6 & 158,6 & 337,0 \\
+client05 & Throughput UL (Mbps) & $k$ & 1,760 & 1,134 & 175,25 & 175,25 & 132,4 & 165,0 & 262,4 \\
+client05 & RTT DL (ms) & $\sigma$ (ms) & 56,30 & 54,81 & 46,25 & 46,25 & 56,39 & 54,89 & 51,25 \\
+client05 & RTT UL (ms) & $\sigma$ (ms) & 49,15 & 47,24 & 31,93 & 31,93 & 49,22 & 47,31 & 42,15 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

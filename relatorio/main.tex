@@ -62,6 +62,8 @@
     skip=6pt
 }
 
+\setlength{\emergencystretch}{3em}
+
 \begin{document}
 
 % ==============================================================================
@@ -91,7 +93,7 @@
     \vfill
     \begin{minipage}{0.92\textwidth}
         \small
-        \textbf{Resumo.} Este relatório apresenta uma investigação estatística completa sobre 7.080 medições válidas de desempenho de rede coletadas pela plataforma \textit{Measurement Lab Network Diagnostic Tool} (M-Lab NDT) envolvendo 13 clientes e 7 servidores. Na Parte~1, realiza-se análise exploratória estratificada por cliente e servidor, selecionando-se o par contrastante \texttt{client01} ($n=476$) e \texttt{client05} ($n=482$) para modelagem paramétrica via Máxima Verossimilhança (MLE) e Inferência Bayesiana com \textit{priors} conjugadas (Gama--Gama para \textit{throughput}, Normal--Normal para RTT e Beta--Binomial para perda de pacotes) avaliadas em partição 70\% treino / 30\% teste. Na Parte~2, derivam-se algebricamente e aplicam-se os Testes da Razão de Verossimilhanças (LRT) ao nível $\alpha = 0{,}05$. Os resultados comprovam que \texttt{client01} e \texttt{client05} operam no mesmo patamar médio de latência ($W_{\mathrm{RTT}} = 0{,}0059$, $p = 0{,}9388$, não rejeitando $H_0$), mas diferem drasticamente em vazão ($W_{\mathrm{DL}} = 160{,}47$, $p = 8{,}91 \times 10^{-37}$, rejeitando $H_0$), o que decorre da taxa de perda de pacotes $12\times$ maior em \texttt{client05} ($6{,}31\%$ vs.\ $0{,}52\%$).
+        \textbf{Resumo.} Este relatório apresenta uma investigação estatística completa sobre 7.080 medições válidas de desempenho de rede coletadas pela plataforma \textit{Measurement Lab Network Diagnostic Tool} (M-Lab NDT) envolvendo 13 clientes e 7 servidores. Na Parte~1, realiza-se análise exploratória estratificada por cliente e servidor, selecionando-se o par contrastante \texttt{client01} ($n=476$) e \texttt{client05} ($n=482$) para modelagem paramétrica via Máxima Verossimilhança (MLE) e Inferência Bayesiana com \textit{priors} conjugadas (Gama--Gama para \textit{throughput}, Normal--Normal para RTT e Beta--Binomial para perda de pacotes) avaliadas em partição \textbf{temporal} 70\% treino / 30\% teste. A análise temporal revela uma \textbf{quebra de regime} em 21/08/2025: até então \texttt{client05} operava com $\approx 102$~Mbps e $10\%$ de perda, passando a $\approx 649$~Mbps e $0{,}2\%$ de perda --- o que faz a preditiva posterior de \textit{throughput} falhar no período de teste (erro de $-74\%$) e evidencia a premissa de estacionariedade dos modelos. Na Parte~2, derivam-se algebricamente e aplicam-se os Testes da Razão de Verossimilhanças (LRT) ao nível $\alpha = 0{,}05$, globalmente, por estrato de servidores e antes/depois da quebra. Globalmente, os clientes não diferem em latência média ($W_{\mathrm{RTT}} = 0{,}0059$, $p = 0{,}9388$), mas diferem em vazão ($W_{\mathrm{DL}} = 160{,}47$, $p = 8{,}91 \times 10^{-37}$). A estratificação mostra, contudo, que nos servidores locais o RTT de \texttt{client05} é $1{,}4$~ms menor ($W = 67{,}26$, $p = 2{,}4 \times 10^{-16}$), e a separação temporal mostra que a diferença de vazão existe apenas antes da quebra ($W = 481{,}65$) e desaparece depois dela ($W = 0{,}15$, $p = 0{,}70$).
     \end{minipage}
     \vspace*{1.0cm}
 \end{titlepage}
@@ -112,7 +114,7 @@ A avaliação quantitativa de redes de computadores exige ferramentas probabilí
 Neste trabalho, aplicamos técnicas de Análise Exploratória de Dados (EDA), Estimação por Máxima Verossimilhança (MLE), Inferência Bayesiana com famílias conjugadas e Testes de Hipótese via Razão de Verossimilhanças (LRT) sobre medições reais da plataforma \textbf{M-Lab NDT}. O relatório é acompanhado por código inteiramente reprodutível (\texttt{codigo/analise\_coe241\_cos868.ipynb}), que gera automaticamente todas as figuras e tabelas aqui apresentadas.
 
 \subsection{Objetivos e Hipóteses Iniciais}
-Os objetivos centrais são: (i) caracterizar estatisticamente as cinco métricas de rede para todos os 13 clientes e 7 servidores; (ii) selecionar dois clientes contrastantes, propor modelos paramétricos candidatos e avaliar a aderência dos ajustes MLE; (iii) conduzir inferência bayesiana conjugada e avaliar a distribuição preditiva posterior em dados fora da amostra (30\% teste); e (iv) testar formalmente diferenças de \textit{throughput} e RTT entre os dois clientes por meio de testes LRT.
+Os objetivos centrais são: (i) caracterizar estatisticamente as cinco métricas de rede para todos os 13 clientes e 7 servidores; (ii) selecionar dois clientes contrastantes, propor modelos paramétricos candidatos e avaliar a aderência dos ajustes MLE; (iii) conduzir inferência bayesiana conjugada e avaliar a distribuição preditiva posterior no período futuro (30\% finais em ordem cronológica); e (iv) testar formalmente diferenças de \textit{throughput} e RTT entre os dois clientes por meio de testes LRT, globalmente, por estrato de servidores e antes/depois de mudanças de regime.
 
 Norteiam o estudo três hipóteses iniciais:
 \begin{itemize}[leftmargin=1.5em]
@@ -155,6 +157,7 @@ Quanto à conversão do \textit{throughput} de \texttt{bps} para \texttt{Mbps}, 
 
 % ==============================================================================
 \section{Análise Exploratória de Dados (EDA)}
+\label{sec:eda}
 
 \subsection{Estatísticas Descritivas por Cliente e por Servidor}
 
@@ -166,14 +169,14 @@ Em redes de computadores, médias isoladas ocultam assimetrias severas. Os quant
 \paragraph{Principais achados entre servidores e clientes.}
 \begin{itemize}[leftmargin=1.5em]
     \item \textbf{Dois patamares nítidos de servidores (Tabelas~\ref{tab:eda_servidores_dl}--\ref{tab:eda_servidores_loss}):} os servidores \texttt{server01}, \texttt{server02} e \texttt{server03} correspondem a destinos locais/regionais com RTT médio de \textit{download} de $11{,}3\text{--}11{,}5\text{ ms}$ (desvio padrão $\approx 2{,}3\text{--}2{,}5\text{ ms}$) e alta vazão média ($637\text{--}642\text{ Mbps}$). Em contrapartida, \texttt{server04}, \texttt{server05} e \texttt{server06} são servidores distantes/internacionais com RTT médio de $123\text{--}129\text{ ms}$ ($q_{0{,}95} > 228\text{ ms}$) e vazão média reduzida para $197\text{--}206\text{ Mbps}$. Já o \texttt{server07} concentra 52,9\% de todos os testes ($n=3.744$), combinando alta vazão média ($585{,}5\text{ Mbps}$) e latência de \textit{upload} muito baixa ($7{,}6\text{ ms}$).
-    \item \textbf{Perfis heterogêneos entre os 13 clientes (Tabelas~\ref{tab:eda_clientes_dl}--\ref{tab:eda_clientes_loss}):} clientes como \texttt{client01}--\texttt{client04}, \texttt{client06}, \texttt{client07} e \texttt{client09} mantêm vazões médias de \textit{download} elevadas ($584\text{--}650\text{ Mbps}$, medianas $>800\text{ Mbps}$) e perda baixa ($<0{,}85\%$). Por outro lado, \texttt{client05} e \texttt{client08} exibem perdas médias elevadíssimas ($6{,}31\%$ e $5{,}06\%$) e vazões médias derrubadas para $309{,}5$ e $233{,}9\text{ Mbps}$, mesmo operando com RTTs médios semelhantes ($45{,}2$ e $54{,}4\text{ ms}$). Os clientes \texttt{client10} e \texttt{client12} apresentam enlaces assimétricos (baixo \textit{upload}) e maior RTT internacional ($\sim 87\text{ ms}$), enquanto \texttt{client11} e \texttt{client13} exibem baixa latência ($\sim 12\text{ ms}$) em todos os servidores, com forte \textit{traffic shaping} no \texttt{client13} ($593{,}9 \pm 22{,}0\text{ Mbps}$).
+    \item \textbf{Perfis heterogêneos entre os 13 clientes (Tabelas~\ref{tab:eda_clientes_dl}--\ref{tab:eda_clientes_loss}):} clientes como \texttt{client01}--\texttt{client04}, \texttt{client06}, \texttt{client07} e \texttt{client09} mantêm vazões médias de \textit{download} elevadas ($584\text{--}650\text{ Mbps}$, medianas $>800\text{ Mbps}$) e perda baixa ($<0{,}85\%$). Por outro lado, \texttt{client05} e \texttt{client08} exibem perdas médias elevadíssimas ($6{,}31\%$ e $5{,}06\%$) e vazões médias derrubadas para $309{,}5$ e $233{,}9\text{ Mbps}$, mesmo operando com RTTs médios semelhantes ($45{,}2$ e $54{,}4\text{ ms}$). Como mostra a Seção~\ref{sec:regime}, essas médias misturam dois regimes temporais distintos. Os clientes \texttt{client10} e \texttt{client12} apresentam enlaces assimétricos (baixo \textit{upload}) e maior RTT internacional ($\sim 87\text{ ms}$), enquanto \texttt{client11} e \texttt{client13} exibem baixa latência ($\sim 12\text{ ms}$) em todos os servidores, com forte \textit{traffic shaping} no \texttt{client13} ($593{,}9 \pm 22{,}0\text{ Mbps}$).
 \end{itemize}
 
 \subsection{Seleção Justificada dos Dois Clientes: \texttt{client01} e \texttt{client05}}
 
 Para a análise gráfica detalhada, modelagem paramétrica (Parte~1) e testes de hipótese LRT (Parte~2), selecionamos o par \textbf{\texttt{client01}} ($n = 476$) e \textbf{\texttt{client05}} ($n = 482$):
 \begin{enumerate}[leftmargin=1.5em]
-    \item \textbf{Contraste extremo em vazão e perda:} \texttt{client01} possui a maior vazão média de \textit{download} ($650{,}33\text{ Mbps}$) e \textit{upload} ($714{,}05\text{ Mbps}$) do conjunto, com perda média de apenas $0{,}52\%$. Em contraste, \texttt{client05} tem a maior perda média ($6{,}31\%$, mediana $8{,}28\%$) --- mais de $12\times$ superior --- e vazão média reduzida a menos da metade ($309{,}53\text{ Mbps}$ no \textit{download}; $347{,}75\text{ Mbps}$ no \textit{upload}).
+    \item \textbf{Contraste extremo em vazão e perda (no agregado do mês):} \texttt{client01} possui a maior vazão média de \textit{download} ($650{,}33\text{ Mbps}$) e \textit{upload} ($714{,}05\text{ Mbps}$) do conjunto, com perda média de apenas $0{,}52\%$. Em contraste, \texttt{client05} tem a maior perda média ($6{,}31\%$, mediana $8{,}28\%$) --- mais de $12\times$ superior --- e vazão média reduzida a menos da metade ($309{,}53\text{ Mbps}$ no \textit{download}; $347{,}75\text{ Mbps}$ no \textit{upload}).
     \item \textbf{Controle natural de latência e homoscedasticidade:} ambos compartilham RTT médio e desvio padrão praticamente idênticos ($44{,}90 \pm 53{,}73\text{ ms}$ em \texttt{client01} vs.\ $45{,}17 \pm 54{,}86\text{ ms}$ em \texttt{client05}), além de tamanhos amostrais equilibrados e cobertura dos 7 servidores. Isso proporciona um cenário estatístico exemplar na Parte~2: forte rejeição de $H_0$ em \textit{throughput}, não rejeição de $H_0$ em RTT e excelente aderência à premissa de variâncias iguais ($\sigma_A \approx \sigma_B$) do LRT Normal--Normal.
 \end{enumerate}
 
@@ -215,6 +218,22 @@ Os gráficos confirmam diretamente as hipóteses H1 e H2:
     \item A Figura~\ref{fig:scatter} expõe dois regimes de gargalo distintos: em \texttt{client01}, a vazão apresenta correlação linear fortíssima com o RTT ($r = -0{,}966$) e desprezível com a perda ($r = -0{,}123$), típico de enlace saudável limitado pelo produto banda-atraso. Em \texttt{client05}, ocorre o inverso: a correlação com o RTT cai para $r = -0{,}396$, enquanto a correlação com a perda de pacotes salta para $r = -0{,}731$, aprisionando a vazão perto de $105\text{ Mbps}$ sempre que a perda supera $\sim 4\%$, mesmo em servidores locais.
 \end{itemize}
 
+\subsection{Evolução Temporal e Quebra de Regime}
+\label{sec:regime}
+
+As estatísticas agregadas assumem implicitamente que cada cliente se comporta de modo estável ao longo do mês. A Figura~\ref{fig:regime} e a Tabela~\ref{tab:regime} mostram que isso \textbf{não vale} para \texttt{client05}: entre 06/08 e 21/08 sua vazão de \textit{download} fica presa em $\approx 100\text{ Mbps}$ com perda média de $10{,}04\%$; o último teste do regime degradado ocorre em 21/08 às 15h00 UTC e o seguinte, às 16h07, já registra $875\text{ Mbps}$ e $0{,}24\%$ de perda. O \texttt{client08} sofre a mesma transição na mesma janela (entre 15h16 e 15h58 UTC), o que sugere uma intervenção comum na infraestrutura (correção de enlace ou troca de equipamento), e não uma flutuação aleatória. Já \texttt{client01} permanece estável durante todo o período.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/fig10_serie_temporal_regime.png}
+    \caption{Série temporal da vazão de \textit{download} e da perda de pacotes (pontos: testes individuais; linhas: médias diárias). A linha roxa marca a quebra de regime (21/08, $\approx$15h30 UTC); as linhas pontilhadas marcam o início do período de teste na divisão temporal 70/30 de cada cliente.}
+    \label{fig:regime}
+\end{figure}
+
+\input{tabelas/tab_regime.tex}
+
+Duas consequências orientam o restante do trabalho: (i) a bimodalidade do \textit{throughput} de \texttt{client05} tem \textbf{origem temporal} (dois regimes), além da origem geográfica (servidores); e (ii) a escolha entre divisão aleatória e temporal do conjunto treino/teste deixa de ser neutra (Seção~\ref{sec:bayes}). Na Parte~2, os testes LRT são repetidos separadamente antes e depois da quebra (Seção~\ref{sec:lrt_regime}).
+
 \subsection{Definição dos Modelos Paramétricos Candidatos}
 
 Seguindo a formulação da Seção~4 do enunciado e viabilizando a conjugação exata na inferência bayesiana, definimos os modelos paramétricos candidatos resumidos na Tabela~\ref{tab:modelos_cand}.
@@ -244,12 +263,49 @@ Perda de Pacotes ($X_t$) & $\mathrm{Binomial}(n_t,p)$ & $n_t=1000$ fixo, $p\in[0
 
 \subsection{Estimação por Máxima Verossimilhança (MLE)}
 
-Para amostras i.i.d.\ de tamanho $n$, os estimadores $\hat{\boldsymbol{\theta}}_{\mathrm{MLE}}$ dos três modelos são:
-\begin{itemize}[leftmargin=1.5em]
-    \item \textbf{Gama$(k,\beta)$:} $\hat{\beta}_{\mathrm{MLE}} = \hat{k}_{\mathrm{MLE}}/\bar{y}$, onde $\hat{k}_{\mathrm{MLE}}$ resolve numericamente $\log k - \psi(k) = \log\bar{y} - \frac{1}{n}\sum_{i=1}^n \log y_i$ (sendo $\psi$ a função digama).
-    \item \textbf{Normal $\mathcal{N}(\mu,\sigma^2)$:} $\hat{\mu}_{\mathrm{MLE}} = \bar{r} = \frac{1}{n}\sum_{i=1}^n r_i$ e $\hat{\sigma}^2_{\mathrm{MLE}} = \frac{1}{n}\sum_{i=1}^n (r_i - \bar{r})^2$.
-    \item \textbf{Binomial$(n_t, p)$ com $n_t = 1000$ fixo:} $x_{\mathrm{tot}} = \sum_{t=1}^n \mathrm{round}(n_t p_t)$, $n_{\mathrm{tot}} = n \cdot n_t$ e $\hat{p}_{\mathrm{MLE}} = x_{\mathrm{tot}} / n_{\mathrm{tot}}$.
-\end{itemize}
+Dada uma amostra i.i.d.\ de tamanho $n$ com densidade (ou massa) $f(\cdot\mid\boldsymbol{\theta})$, o estimador de máxima verossimilhança é $\hat{\boldsymbol{\theta}}_{\mathrm{MLE}} = \arg\max_{\boldsymbol{\theta}} \ell(\boldsymbol{\theta})$, com $\ell(\boldsymbol{\theta}) = \sum_{i=1}^{n}\log f(x_i\mid\boldsymbol{\theta})$. Para cada modelo, obtemos o ponto crítico de $\ell$ e verificamos que ele é o máximo global.
+
+\paragraph{Normal $\mathcal{N}(\mu,\sigma^2)$ (RTT).}
+A log-verossimilhança e suas derivadas parciais são
+\[
+    \ell(\mu,\sigma^2) = -\frac{n}{2}\log(2\pi) - \frac{n}{2}\log\sigma^2 - \frac{1}{2\sigma^2}\sum_{i=1}^{n}(r_i-\mu)^2,
+\]
+\[
+    \frac{\partial\ell}{\partial\mu} = \frac{1}{\sigma^2}\sum_{i=1}^{n}(r_i-\mu),
+    \qquad
+    \frac{\partial\ell}{\partial\sigma^2} = -\frac{n}{2\sigma^2} + \frac{1}{2\sigma^4}\sum_{i=1}^{n}(r_i-\mu)^2 .
+\]
+A derivada em $\mu$ se anula em $\mu = \bar{r}$ para qualquer $\sigma^2$; substituindo na derivada em $\sigma^2$, obtemos
+\[
+    \hat{\mu}_{\mathrm{MLE}} = \bar{r} = \frac{1}{n}\sum_{i=1}^n r_i, \qquad
+    \hat{\sigma}^2_{\mathrm{MLE}} = \frac{1}{n}\sum_{i=1}^n (r_i - \bar{r})^2 .
+\]
+No ponto crítico, a matriz Hessiana vale $\mathrm{diag}\big(-n/\hat{\sigma}^2,\; -n/(2\hat{\sigma}^4)\big)$, negativa definida, e como $\ell \to -\infty$ quando $\sigma^2 \to 0^+$ ou $\sigma^2\to\infty$, trata-se do máximo global. Note-se que $\hat{\sigma}^2_{\mathrm{MLE}}$ divide por $n$, sendo um estimador viesado de $\sigma^2$ (o não viesado divide por $n-1$); para $n \approx 480$ a diferença é de $0{,}2\%$.
+
+\paragraph{Binomial$(n_t,p)$ com $n_t = 1000$ fixo (perda).}
+Com $x_t = \mathrm{round}(n_t\,p_t)$ perdas no teste $t$, $x_{\mathrm{tot}} = \sum_{t=1}^n x_t$ e $n_{\mathrm{tot}} = n\,n_t$,
+\[
+    \ell(p) = \sum_{t=1}^{n}\log\binom{n_t}{x_t} + x_{\mathrm{tot}}\log p + (n_{\mathrm{tot}} - x_{\mathrm{tot}})\log(1-p),
+    \qquad
+    \ell'(p) = \frac{x_{\mathrm{tot}}}{p} - \frac{n_{\mathrm{tot}} - x_{\mathrm{tot}}}{1-p}.
+\]
+Igualando a zero, $\hat{p}_{\mathrm{MLE}} = x_{\mathrm{tot}}/n_{\mathrm{tot}}$, isto é, a fração total de pacotes perdidos. Como $\ell''(p) = -x_{\mathrm{tot}}/p^2 - (n_{\mathrm{tot}}-x_{\mathrm{tot}})/(1-p)^2 < 0$ em $(0,1)$, $\ell$ é estritamente côncava e o ponto crítico é o máximo global. A menos do arredondamento de $x_t$, $\hat{p}_{\mathrm{MLE}}$ coincide com a média das frações de perda $p_t$.
+
+\paragraph{Gama$(k,\beta)$ (\textit{throughput}).}
+Com densidade $f(y\mid k,\beta) = \frac{\beta^k}{\Gamma(k)}y^{k-1}e^{-\beta y}$,
+\[
+    \ell(k,\beta) = nk\log\beta - n\log\Gamma(k) + (k-1)\sum_{i=1}^{n}\log y_i - \beta\sum_{i=1}^{n} y_i .
+\]
+Para $k$ fixo, $\partial\ell/\partial\beta = nk/\beta - n\bar{y} = 0$ fornece $\hat{\beta}(k) = k/\bar{y}$. Substituindo, obtemos a log-verossimilhança perfilada em $k$:
+\[
+    \ell_p(k) = \ell\big(k,\hat{\beta}(k)\big) = n\Big[k\log k - k\log\bar{y} - \log\Gamma(k) + (k-1)\,\overline{\log y} - k\Big],
+    \qquad \overline{\log y} = \frac{1}{n}\sum_{i=1}^n \log y_i .
+\]
+Derivando, $\ell_p'(k) = n\big[\log k - \psi(k) - s\big]$, com $s = \log\bar{y} - \overline{\log y}$ e $\psi$ a função digama. Logo $\hat{k}_{\mathrm{MLE}}$ é a raiz de
+\[
+    \log k - \psi(k) = s, \qquad \hat{\beta}_{\mathrm{MLE}} = \frac{\hat{k}_{\mathrm{MLE}}}{\bar{y}} .
+\]
+A raiz existe e é única: pela desigualdade entre médias aritmética e geométrica, $s > 0$ (a menos que todos os $y_i$ sejam iguais), e a função $\log k - \psi(k)$ decresce continuamente de $+\infty$ (quando $k\to0^+$) a $0$ (quando $k\to\infty$). Além disso, $\ell_p''(k) = n\big[1/k - \psi'(k)\big] < 0$, pois a função trigama satisfaz $\psi'(k) > 1/k$ para todo $k>0$; assim $\ell_p$ é estritamente côncava e a raiz é o máximo global. Não há forma fechada para $\hat{k}_{\mathrm{MLE}}$: no código, ela é obtida numericamente com \texttt{scipy.stats.gamma.fit} (parâmetro de locação fixo em zero), e conferimos os valores com uma implementação independente do método de Newton--Raphson aplicado à equação acima.
 
 A Tabela~\ref{tab:mle_resumo} reúne as estimativas numéricas para todas as cinco variáveis de \texttt{client01} ($n_{\mathrm{tot}} = 476.000$ pacotes) e \texttt{client05} ($n_{\mathrm{tot}} = 482.000$ pacotes), e as Figuras~\ref{fig:mle_c01} e~\ref{fig:mle_c05} mostram os respectivos diagnósticos de ajuste (histograma + PDF/PMF ajustada e \textit{QQ-plot}).
 
@@ -276,11 +332,20 @@ Os gráficos diagnósticos evidenciam limitações estruturais relevantes dos mo
     \item \textbf{RTT (Normal):} os \textit{QQ-plots} exibem um degrau acentuado entre $\approx 0{,}01\text{ s}$ e $\approx 0{,}12\text{ s}$ (KS entre $0{,}379$ e $0{,}422$). Ademais, como $\hat{\sigma} > \hat{\mu}$, a densidade gaussiana atribui massa positiva a tempos fisicamente impossíveis ($\text{RTT} < 0$).
     \item \textbf{Perda de Pacotes (Binomial):} a PMF ajustada é muito estreita ($\mathrm{DP} = 2{,}28$ pacotes em \texttt{client01} e $7{,}69$ em \texttt{client05}) frente à dispersão empírica ($16{,}7$ e $53{,}0$ pacotes), caracterizando forte \textbf{superdispersão} (\textit{overdispersion}): a taxa de perda varia substancialmente entre testes, violando a premissa de $p$ constante.
 \end{enumerate}
+A Seção~\ref{sec:estratos} reavalia esses ajustes dentro de grupos homogêneos de servidores.
 
 % ==============================================================================
-\subsection{Inferência Bayesiana com Priors Conjugadas (70\% Treino / 30\% Teste)}
+\subsection{Inferência Bayesiana com Priors Conjugadas (Divisão Temporal 70\% / 30\%)}
+\label{sec:bayes}
 
-Dividimos os dados de cada cliente em \textbf{70\% treino} ($n_{\mathrm{treino}} = 333$ para \texttt{client01}; $n_{\mathrm{treino}} = 337$ para \texttt{client05}, com semente \texttt{random\_state=42}) e \textbf{30\% teste} ($n_{\mathrm{teste}} = 143$ e $145$). Os parâmetros tratados como conhecidos ($\sigma^2$ e $k$) foram estimados exclusivamente no conjunto de treino para evitar vazamento de informação.
+Como o enunciado pede uma previsão para o \textit{período} de teste, ordenamos as medições de cada cliente cronologicamente e usamos as \textbf{70\% primeiras como treino} e as \textbf{30\% finais como teste}: para \texttt{client01}, treino com $n = 333$ testes (07/08 a 24/08 09h30) e teste com $n = 143$ (24/08 10h00 a 30/08); para \texttt{client05}, treino com $n = 337$ (06/08 a 24/08 05h54) e teste com $n = 145$ (24/08 06h24 a 30/08). Essa divisão simula o uso real do modelo --- aprender com o passado e prever o futuro --- e, ao contrário de uma divisão aleatória, não mistura medições posteriores ao período previsto no treino. Os parâmetros tratados como conhecidos ($\sigma^2$ e $k$) foram estimados exclusivamente no conjunto de treino para evitar vazamento de informação.
+
+\paragraph{Parâmetros tratados como conhecidos.}
+O enunciado sugere usar como $\sigma^2$ e $k$ os valores de $\hat{\sigma}^2_{\mathrm{MLE}}$ e $\hat{k}_{\mathrm{MLE}}$ da seção de MLE, que foram estimados com todas as observações do cliente. Optamos por reestimá-los apenas com o conjunto de treino: caso contrário, a preditiva usaria informação do próprio período que pretende prever, tornando a comparação com o teste otimista. A Tabela~\ref{tab:bayes_sens_plugin} mostra que essa escolha praticamente não altera os resultados. Com a \textit{prior} $a_0 = 1$, a média preditiva Gama--Gama vale $k\,b_n/(a_n - 1) = k(b_0 + \sum_i y_i)/(nk) = (b_0 + \sum_i y_i)/n$, que \textit{não depende} de $k$; na Normal--Normal, a média preditiva muda menos de $0{,}01$~ms. Mudam apenas os desvios padrão preditivos, em cerca de $2\%$ ou menos em \texttt{client01}. A exceção é \texttt{client05}, cujo $\hat{k}$ com todos os dados ($1{,}11$) incorpora o regime pós-quebra e alarga a preditiva do \textit{download} de $127{,}6$ para $158{,}6$~Mbps de desvio padrão --- ainda muito aquém dos $337{,}0$~Mbps observados no teste.
+
+\input{tabelas/tab_bayes_sens_plugin.tex}
+
+Note-se que, para \texttt{client05}, $88{,}7\%$ do treino pertence ao regime degradado (anterior a 21/08 15h30), enquanto todo o período de teste pertence ao regime recuperado (Figura~\ref{fig:regime}).
 
 \paragraph{Priors, posteriors e preditivas posteriores.}
 \begin{enumerate}[leftmargin=1.5em]
@@ -312,7 +377,7 @@ As Tabelas~\ref{tab:bayes_mle_vs_bayes} e~\ref{tab:bayes_preditiva} e as Figuras
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{figuras/fig07_preditiva_posterior.png}
-    \caption{Distribuição preditiva posterior comparada ao histograma e média real do conjunto de teste (30\%) para todas as cinco variáveis de \texttt{client01} e \texttt{client05}.}
+    \caption{Distribuição preditiva posterior comparada ao histograma e média real do período de teste (30\% finais, divisão temporal) para todas as cinco variáveis de \texttt{client01} e \texttt{client05}.}
     \label{fig:pred_post}
 \end{figure}
 
@@ -327,9 +392,11 @@ As Tabelas~\ref{tab:bayes_mle_vs_bayes} e~\ref{tab:bayes_preditiva} e as Figuras
 \section{Discussão e Conclusão --- Parte 1}
 
 \begin{itemize}[leftmargin=1.5em]
-    \item \textbf{MLE vs.\ Inferência Bayesiana:} na Tabela~\ref{tab:bayes_mle_vs_bayes}, as diferenças relativas entre $\mathbb{E}[\theta\mid D]$ e $\hat{\theta}_{\mathrm{MLE}}$ ficam abaixo de $0{,}27\%$ em todos os casos (e abaixo de $0{,}06\%$ em RTT e perda), confirmando H3. Contudo, a abordagem bayesiana agrega quantificação completa de incerteza paramétrica e preditiva, e o painel direito da Figura~\ref{fig:post_sens} ilustra claramente o efeito regularizador (\textit{shrinkage}) de uma \textit{prior} informativa quando $n \le 20$, o qual se dissipa conforme $n$ cresce.
-    \item \textbf{Desempenho da Preditiva Posterior (Tabela~\ref{tab:bayes_preditiva}):} as médias preditivas mostraram excelente aderência ao conjunto de teste (erros de apenas $-0{,}45\%$ a $+5{,}15\%$ em \textit{throughput} e $-7{,}29\%$ a $+3{,}20\%$ em RTT; na perda de pacotes de \texttt{client05}, $63{,}43$ previstos vs.\ $62{,}26$ observados, erro de $+1{,}89\%$). Quanto à variância preditiva, o modelo Normal--Normal acompanhou muito bem o teste (razão DP entre $0{,}92$ e $1{,}02$), o Gama--Gama apresentou desvios moderados pela bimodalidade ($0{,}89$ a $1{,}31$), enquanto o Beta--Binomial subestimou severamente a variância empírica da perda (razão DP de $0{,}15\text{--}0{,}21$). Isso ocorre porque a agregação de $>330.000$ pacotes colapsa a incerteza sobre um único $p$ global, não capturando a variabilidade inter-testes (superdispersão).
-    \item \textbf{Limitações principais:} (i) unimodalidade frente à mistura de servidores locais/distantes; (ii) uso de $\sigma^2$ e $k$ fixos via \textit{plug-in}; (iii) suporte negativo da Normal para RTT; e (iv) premissa de $n_t=1000$ fixo e homogeneidade de $p$ entre sessões. Modelos de mistura ou hierárquicos estratificados por servidor seriam extensões naturais.
+    \item \textbf{MLE vs.\ Inferência Bayesiana:} na Tabela~\ref{tab:bayes_mle_vs_bayes}, as diferenças relativas entre $\mathbb{E}[\theta\mid D]$ e $\hat{\theta}_{\mathrm{MLE}}$ ficam abaixo de $0{,}18\%$ em todos os casos (e abaixo de $0{,}06\%$ em RTT e perda), confirmando H3. Contudo, a abordagem bayesiana agrega quantificação completa de incerteza paramétrica e preditiva, e o painel direito da Figura~\ref{fig:post_sens} ilustra claramente o efeito regularizador (\textit{shrinkage}) de uma \textit{prior} informativa quando $n \le 20$, o qual se dissipa conforme $n$ cresce.
+    \item \textbf{Desempenho da Preditiva Posterior --- \texttt{client01} (Tabela~\ref{tab:bayes_preditiva}):} para o cliente estável, as médias preditivas acertaram o período futuro com erros de $-1{,}84\%$ e $+1{,}64\%$ no \textit{throughput} e de $+7{,}40\%$ e $-5{,}54\%$ no RTT. O Normal--Normal reproduziu bem a dispersão do teste (razão DP de $1{,}08$ e $0{,}99$), o Gama--Gama a superestimou ($1{,}29$--$1{,}33$, efeito da bimodalidade), e o Beta--Binomial a subestimou severamente (razão DP de $0{,}26$): a agregação de $333.000$ pacotes colapsa a incerteza sobre um único $p$ global e não captura a variabilidade entre testes (superdispersão). A média da perda também errou em $+48{,}6\%$ ($5{,}80$ vs.\ $3{,}90$ pacotes), porque o treino inclui o período de 18--20/08 com perda média acima de $1\%$.
+    \item \textbf{Desempenho da Preditiva Posterior --- \texttt{client05}:} aqui a previsão \textbf{falha}, e de forma instrutiva. Treinada majoritariamente no regime degradado, a preditiva prevê $166{,}8\text{ Mbps}$ de \textit{download} e $89{,}3$ pacotes perdidos em $1000$, enquanto o período de teste observa $641{,}2\text{ Mbps}$ ($-74{,}0\%$) e apenas $2{,}26$ pacotes ($+3.845\%$). O RTT, que não mudou com a quebra, continua bem previsto no \textit{download} ($+8{,}47\%$). Nenhum dos modelos conjugados está errado em si: o que falha é a premissa i.i.d.\ de que treino e teste vêm da mesma distribuição. Uma divisão aleatória, ao contrário, mistura os dois regimes em ambos os conjuntos e produz erros de média preditiva abaixo de $4\%$ para \texttt{client05}, mascarando o problema --- daí a importância da divisão temporal.
+    \item \textbf{Como lidar com a não estacionariedade:} como a posterior conjugada pode ser atualizada sequencialmente ($a_n$, $b_n$ e $\mu_n$ são somas acumuladas), uma alternativa natural seria atualizar a posterior a cada novo teste ou descontar observações antigas (janela deslizante ou fator de esquecimento), além de monitorar mudanças de regime por um teste de ponto de mudança.
+    \item \textbf{Limitações principais:} (i) unimodalidade frente à mistura de servidores locais/distantes; (ii) uso de $\sigma^2$ e $k$ fixos via \textit{plug-in}; (iii) suporte negativo da Normal para RTT; e (iv) premissa de $n_t=1000$ fixo e homogeneidade de $p$ entre sessões; e (v) premissa de estacionariedade, violada por \texttt{client05}. Modelos de mistura, hierárquicos por servidor ou com parâmetros variando no tempo seriam extensões naturais.
 \end{itemize}
 
 % ==============================================================================
@@ -439,16 +506,56 @@ A Tabela~\ref{tab:lrt_normal} e a Figura~\ref{fig:lrt_chi2} apresentam os result
 \end{figure}
 
 % ==============================================================================
+\subsection{LRT Estratificado por Grupo de Servidores}
+\label{sec:estratos}
+
+Os testes acima comparam todos os testes de cada cliente, misturando servidores com RTT de $\approx 10\text{ ms}$ e de $\approx 120\text{ ms}$. Para isolar o efeito do cliente do efeito do destino, repetimos os dois LRT (mesmas estatísticas $W$ derivadas acima) dentro de três estratos de servidores com perfil físico homogêneo: \textbf{locais} (\texttt{server01}--\texttt{03}, RTT mediano de $11\text{ ms}$), \textbf{\texttt{server07}} (destino de $53\%$ dos testes, RTT de \textit{upload} $\approx 5\text{ ms}$ mas RTT de \textit{download} com cauda longa) e \textbf{distantes} (\texttt{server04}--\texttt{06}, RTT mediano de $119\text{ ms}$). Em cada estrato, $k$ e $\sigma^2$ são reestimados por MLE na amostra conjunta.
+
+\input{tabelas/tab_lrt_estratificado.tex}
+
+A Tabela~\ref{tab:lrt_estratificado} mostra que a conclusão sobre o RTT \textbf{depende do recorte}:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Servidores locais:} o desvio padrão conjunto cai de $54{,}25\text{ ms}$ (global) para $1{,}31\text{ ms}$, e a diferença de $1{,}43\text{ ms}$ no RTT de \textit{download} ($11{,}14$ vs.\ $9{,}71\text{ ms}$) torna-se altamente significativa ($W = 67{,}26$, $p = 2{,}4\times10^{-16}$), assim como no \textit{upload} ($W = 72{,}51$). \texttt{client05} está, portanto, ligeiramente \textit{mais próximo} desses servidores.
+    \item \textbf{\texttt{server07}:} o RTT de \textit{upload} difere fortemente ($5{,}10$ vs.\ $3{,}52\text{ ms}$, $W = 191{,}54$), mas o de \textit{download} não ($W = 0{,}01$), pois sua cauda longa (média de $\approx 31\text{ ms}$ contra medianas de $5$--$9\text{ ms}$) infla $\hat{\sigma}$ para $49{,}2\text{ ms}$.
+    \item \textbf{Servidores distantes:} não há diferença de RTT ($p > 0{,}7$): na rota longa, os $\approx 1{,}5\text{ ms}$ de vantagem local são irrelevantes frente aos $119\text{ ms}$ de percurso.
+    \item \textbf{\textit{Throughput}:} a rejeição de $H_0$ se mantém em todos os estratos ($W$ entre $48{,}48$ e $115{,}18$), mostrando que a diferença de vazão não é artefato da composição de servidores.
+\end{itemize}
+Isso resolve a divergência entre o LRT global e o teste de Mann--Whitney: o LRT global perdia poder porque $\hat{\sigma}^2$ era dominado pela variação \textit{entre} servidores, não \textit{entre} clientes.
+
+\input{tabelas/tab_ks_estratos.tex}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/fig11_estratos_mle.png}
+    \caption{Ajustes MLE dentro de cada estrato de servidores: Normal para o RTT de \textit{download} (linha superior) e Gama para o \textit{throughput} de \textit{download} (linha inferior), com estatística KS de cada ajuste.}
+    \label{fig:estratos_mle}
+\end{figure}
+
+A Tabela~\ref{tab:ks_estratos} e a Figura~\ref{fig:estratos_mle} mostram que a estratificação melhora o ajuste Normal do RTT nos servidores locais (KS do RTT de \textit{upload} cai de $0{,}419$ para $0{,}156$ em \texttt{client01}), mas não resolve todos os problemas. Dentro dos estratos ainda restam: (i) a \textbf{discretização} do RTT, registrado em milissegundos inteiros em $42\%$ das medições, que gera degraus na distribuição empírica e infla o KS contra qualquer densidade contínua; (ii) a cauda longa do RTT de \textit{download} no \texttt{server07}; e (iii) no \textit{throughput}, a \textbf{saturação na capacidade do enlace}: em \texttt{client01}, $91\%$ dos testes locais ficam entre $850$ e $920\text{ Mbps}$, com cauda à \textit{esquerda}, forma que a Gama (assimétrica à direita) não reproduz. No \texttt{client05}, a mistura dos dois regimes temporais permanece em todos os estratos.
+
+% ==============================================================================
+\subsection{LRT Antes e Depois da Quebra de Regime}
+\label{sec:lrt_regime}
+
+Por fim, repetimos os testes separando as medições anteriores e posteriores à quebra de 21/08/2025 15h30 UTC (Seção~\ref{sec:regime}), com todos os servidores.
+
+\input{tabelas/tab_lrt_regime.tex}
+
+O resultado da Tabela~\ref{tab:lrt_regime} é nítido: \textbf{antes da quebra}, a diferença de vazão é ainda mais extrema do que no agregado ($639{,}7$ vs.\ $101{,}9\text{ Mbps}$, $W = 481{,}65$), sem nenhuma diferença de RTT médio ($p = 0{,}90$); \textbf{depois da quebra}, os dois clientes tornam-se estatisticamente indistinguíveis em todas as quatro variáveis ($W \le 0{,}92$, $p \ge 0{,}34$). A diferença de vazão observada no agregado do mês é, portanto, inteiramente atribuível ao período degradado de \texttt{client05}.
+
+% ==============================================================================
 \section{Discussão, Conclusão e Limitações --- Parte 2}
 
 \paragraph{Interpretação conjunta.}
 O contraste entre os dois testes formaliza rigorosamente o diagnóstico de rede levantado na EDA: \texttt{client01} e \texttt{client05} não apresentam diferença estatisticamente significativa de latência média ($p = 0{,}9388$ em RTT de \textit{download}, diferença de apenas $-0{,}27\text{ ms}$), mas exibem diferença altamente significativa de vazão ($p = 8{,}91 \times 10^{-37}$, redução de $52{,}4\%$ na média de \textit{download} de \texttt{client05}). Conclui-se que a degradação de desempenho em \texttt{client05} não decorre de maior distância de roteamento, mas sim de sua perda de pacotes $12\times$ superior ($6{,}31\%$ vs.\ $0{,}52\%$), que comprime continuamente a janela de congestionamento TCP.
 
+As análises complementares refinam essa conclusão em dois pontos. Primeiro, a estratificação por servidores mostra que \texttt{client05} na verdade tem RTT \textit{menor} que \texttt{client01} nos destinos locais ($\approx 1{,}4\text{ ms}$), diferença que o teste global não detectava; isso reforça que a baixa vazão não vem da latência. Segundo, a separação temporal mostra que a degradação foi \textbf{transitória}: limitou-se a 06--21/08, coincidiu com perda média de $10\%$ e terminou de forma abrupta, simultaneamente em \texttt{client08}. Depois da quebra, $H_0$ não é rejeitada para nenhuma variável. A pergunta ``\texttt{client01} e \texttt{client05} diferem?'' só tem resposta bem definida quando se especifica o período e o tipo de destino.
+
 \paragraph{Limitações dos modelos na Parte 2.}
 \begin{itemize}[leftmargin=1.5em]
-    \item \textbf{Bimodalidade do RTT e divergência com o teste de Mann--Whitney U:} embora o LRT Normal--Normal não rejeite $H_0$ para as médias globais ($p = 0{,}9388$), o teste não paramétrico baseado em postos detecta diferença significativa ($p = 4{,}86 \times 10^{-8}$). Isso ocorre porque o salto de $\sim 110\text{ ms}$ entre servidores locais e distantes infla $\hat{\sigma}_{\mathrm{MLE}}$ para $54{,}25\text{ ms}$, reduzindo o poder do teste paramétrico para captar o pequeno deslocamento de $\approx 1\text{ ms}$ na mediana local ($11{,}0\text{ ms}$ vs.\ $10{,}0\text{ ms}$).
+    \item \textbf{Bimodalidade do RTT e divergência com o teste de Mann--Whitney U:} embora o LRT Normal--Normal não rejeite $H_0$ para as médias globais ($p = 0{,}9388$), o teste não paramétrico baseado em postos detecta diferença significativa ($p = 4{,}86 \times 10^{-8}$). Isso ocorre porque o salto de $\sim 110\text{ ms}$ entre servidores locais e distantes infla $\hat{\sigma}_{\mathrm{MLE}}$ para $54{,}25\text{ ms}$, reduzindo o poder do teste paramétrico. Como mostrado na Seção~\ref{sec:estratos}, o LRT estratificado recupera esse poder e passa a concordar com o Mann--Whitney nos servidores locais.
     \item \textbf{Parâmetro de forma $k$ comum e fixo:} individualmente, $\hat{k}_A = 2{,}08$ difere de $\hat{k}_B = 1{,}11$. Como $W$ escala linearmente com $k$, um teste LRT irrestrito estimando $(k_A, \beta_A)$ e $(k_B, \beta_B)$ sob $H_1$ (ou \textit{bootstrap}) seria mais geral.
-    \item \textbf{Variância conhecida e independência:} assumir $\sigma^2$ conhecida via \textit{plug-in} e independência temporal ignora possíveis efeitos sazonais (horários de pico) e correlação por servidor alvo, sugerindo testes estratificados por servidor como trabalho futuro.
+    \item \textbf{Variância conhecida e independência:} assumir $\sigma^2$ conhecida via \textit{plug-in} e observações i.i.d.\ ignora a dependência temporal; a quebra de regime da Seção~\ref{sec:regime} mostra que essa premissa pode falhar de forma grosseira. Os testes estratificados também usam amostras menores ($n_g \approx 100$ nos estratos local e distante) e envolvem comparações múltiplas, de modo que p-valores próximos de $0{,}05$ deveriam ser corrigidos (p.ex., Bonferroni); no entanto, todas as rejeições observadas têm $p < 10^{-11}$ e resistem a qualquer correção usual.
 \end{itemize}
 
 % ==============================================================================
@@ -456,7 +563,15 @@ O contraste entre os dois testes formaliza rigorosamente o diagnóstico de rede 
 
 Em conformidade com as Seções~5.6 e~6.3 do enunciado:
 \begin{itemize}[leftmargin=1.5em]
-    \item \textbf{Uso de ferramentas de IA:} utilizou-se um assistente de IA (Antigravity / Gemini) como apoio na estruturação modular do código Python/Jupyter, na organização da redação em LaTeX, na revisão das derivações algébricas e na padronização visual dos gráficos (\texttt{matplotlib}/\texttt{seaborn}). Todos os cálculos numéricos, tabelas e figuras foram gerados e validados integralmente por execução direta do código sobre o conjunto \texttt{ndt\_tests\_tratado.csv}.
+    \item \textbf{Uso de ferramentas de IA:} usamos dois assistentes de IA, em momentos diferentes do projeto.
+    \begin{itemize}
+        \item \textbf{Antigravity (Gemini)}, na primeira versão: apoio na estruturação do código Python/Jupyter, na organização da redação em LaTeX, na revisão das derivações algébricas e na padronização visual dos gráficos.
+        \item \textbf{Claude Code (Anthropic)}, na revisão final: conferência do relatório contra o enunciado e recálculo independente das estatísticas LRT a partir do CSV; sugestão de melhorias; implementação da divisão treino/teste temporal, das análises estratificadas por servidor e dos testes antes/depois da quebra de regime; dedução detalhada dos estimadores MLE; teste de sensibilidade de $k$ e $\sigma^2$; e edição e compilação do relatório.
+    \end{itemize}
+
+    \textbf{O que foi decisão nossa:} a escolha do par de clientes e dos modelos; adotar a divisão temporal como principal após o assistente mostrar que ela expunha a falha da preditiva de \texttt{client05}; os três estratos de servidores; e manter $k$ e $\sigma^2$ estimados só no treino. A quebra de regime de 21/08 foi identificada durante a análise da divisão temporal, a partir das séries diárias calculadas pelo assistente, e conferida por nós na Figura~\ref{fig:regime}.
+
+    \textbf{Como validamos:} todos os números do texto vêm da execução do notebook sobre \texttt{ndt\_tests\_tratado.csv}; o código verifica as fórmulas fechadas de $W$ contra $2(\ell_1-\ell_0)$ calculado diretamente com \texttt{scipy.stats}; e as afirmações numéricas acrescentadas na revisão foram conferidas por consultas diretas aos dados. Por fim, comparamos nossas escolhas com as de outro grupo da disciplina, cujo código é público, o que nos levou a detalhar as deduções dos estimadores MLE e a justificar explicitamente o tratamento de $k$ e $\sigma^2$.
     \item \textbf{Link para o código:} \url{https://github.com/alice-dfr/trabalho-final-coe241}
     \begin{itemize}
         \item \texttt{codigo/analise\_coe241\_cos868.ipynb}: \textit{Jupyter Notebook} reprodutível que executa todas as análises e exporta automaticamente as figuras (\texttt{relatorio/figuras/}) e tabelas LaTeX (\texttt{relatorio/tabelas/}).
