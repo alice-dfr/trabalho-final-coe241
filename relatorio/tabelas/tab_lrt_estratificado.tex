@@ -1,0 +1,30 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Testes LRT (Gama--Gama para \textit{throughput}, Normal--Normal para RTT) entre \texttt{client01} (A) e \texttt{client05} (B), globais e estratificados por grupo de servidores ($\alpha=0{,}05$, $\chi^2_{1;\,0{,}95}=3{,}8415$). Parâmetros fixos ($k$, $\sigma^2$) estimados por MLE na amostra conjunta de cada recorte.}
+\label{tab:lrt_estratificado}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrlrrcr}
+\toprule
+Recorte & Variável & $n_A$ & $n_B$ & $\bar{Y}_A$ & $\bar{Y}_B$ & Parâm. fixo & $W_{\mathrm{obs}}$ & p-valor (LRT) & Decisão & p-valor (MWU) \\
+\midrule
+Global (todos) & Throughput DL (Mbps) & 476 & 482 & 650,3 & 309,5 & $\hat{k}=1,241$ & 160,47 & $8,91 \times 10^{-37}$ & \textbf{Rejeita $H_0$} & $5,11 \times 10^{-66}$ \\
+Global (todos) & Throughput UL (Mbps) & 476 & 482 & 714,0 & 347,8 & $\hat{k}=1,421$ & 172,77 & $1,84 \times 10^{-39}$ & \textbf{Rejeita $H_0$} & $1,24 \times 10^{-61}$ \\
+Global (todos) & RTT DL (ms) & 476 & 482 & 44,90 & 45,17 & $\hat{\sigma}=54,25$ ms & 0,01 & 0,9388 & Não rejeita $H_0$ & $4,86 \times 10^{-8}$ \\
+Global (todos) & RTT UL (ms) & 476 & 482 & 31,30 & 29,71 & $\hat{\sigma}=46,90$ ms & 0,28 & 0,5979 & Não rejeita $H_0$ & $6,71 \times 10^{-25}$ \\
+Locais (server01--03) & Throughput DL (Mbps) & 120 & 107 & 876,3 & 393,7 & $\hat{k}=1,674$ & 58,21 & $2,36 \times 10^{-14}$ & \textbf{Rejeita $H_0$} & $1,33 \times 10^{-21}$ \\
+Locais (server01--03) & Throughput UL (Mbps) & 120 & 107 & 883,8 & 407,5 & $\hat{k}=1,705$ & 55,61 & $8,85 \times 10^{-14}$ & \textbf{Rejeita $H_0$} & $9,22 \times 10^{-18}$ \\
+Locais (server01--03) & RTT DL (ms) & 120 & 107 & 11,14 & 9,71 & $\hat{\sigma}=1,31$ ms & 67,26 & $2,38 \times 10^{-16}$ & \textbf{Rejeita $H_0$} & $2,80 \times 10^{-25}$ \\
+Locais (server01--03) & RTT UL (ms) & 120 & 107 & 11,57 & 10,05 & $\hat{\sigma}=1,35$ ms & 72,51 & $1,66 \times 10^{-17}$ & \textbf{Rejeita $H_0$} & $1,85 \times 10^{-26}$ \\
+server07 & Throughput DL (Mbps) & 254 & 272 & 737,5 & 348,9 & $\hat{k}=1,295$ & 93,98 & $3,19 \times 10^{-22}$ & \textbf{Rejeita $H_0$} & $5,61 \times 10^{-42}$ \\
+server07 & Throughput UL (Mbps) & 254 & 272 & 846,6 & 408,6 & $\hat{k}=1,675$ & 115,18 & $7,20 \times 10^{-27}$ & \textbf{Rejeita $H_0$} & $1,42 \times 10^{-34}$ \\
+server07 & RTT DL (ms) & 254 & 272 & 30,79 & 31,12 & $\hat{\sigma}=49,24$ ms & 0,01 & 0,9385 & Não rejeita $H_0$ & $1,15 \times 10^{-6}$ \\
+server07 & RTT UL (ms) & 254 & 272 & 5,10 & 3,52 & $\hat{\sigma}=1,31$ ms & 191,54 & $1,47 \times 10^{-43}$ & \textbf{Rejeita $H_0$} & $1,80 \times 10^{-84}$ \\
+Distantes (server04--06) & Throughput DL (Mbps) & 102 & 103 & 167,5 & 118,2 & $\hat{k}=7,831$ & 48,48 & $3,34 \times 10^{-12}$ & \textbf{Rejeita $H_0$} & $4,65 \times 10^{-8}$ \\
+Distantes (server04--06) & Throughput UL (Mbps) & 102 & 103 & 184,3 & 125,0 & $\hat{k}=10,707$ & 82,15 & $1,26 \times 10^{-19}$ & \textbf{Rejeita $H_0$} & $1,60 \times 10^{-8}$ \\
+Distantes (server04--06) & RTT DL (ms) & 102 & 103 & 119,75 & 119,09 & $\hat{\sigma}=12,77$ ms & 0,14 & 0,7123 & Não rejeita $H_0$ & $2,12 \times 10^{-7}$ \\
+Distantes (server04--06) & RTT UL (ms) & 102 & 103 & 119,76 & 119,28 & $\hat{\sigma}=12,47$ ms & 0,08 & 0,7822 & Não rejeita $H_0$ & $3,91 \times 10^{-7}$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

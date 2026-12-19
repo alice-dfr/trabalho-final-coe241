@@ -1,0 +1,20 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Estatísticas antes e depois da quebra de regime de 21/08/2025 ($\approx$15h30 UTC) para \texttt{client01}, \texttt{client05} e \texttt{client08}.}
+\label{tab:regime}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrrr}
+\toprule
+Cliente & Período & $n$ & DL média & DL mediana & UL média & RTT DL média (ms) & RTT DL mediana (ms) & Perda média (\%) & Perda mediana (\%) \\
+\midrule
+\textbf{client01} & Antes & 286 & 639,7 & 890,2 & 705,9 & 47,10 & 11,00 & 0,63 & 0,00 \\
+\textbf{client01} & Depois & 190 & 666,4 & 896,1 & 726,3 & 41,58 & 11,00 & 0,37 & 0,02 \\
+\textbf{client05} & Antes & 299 & 101,9 & 105,5 & 105,2 & 47,69 & 10,00 & 10,04 & 10,17 \\
+\textbf{client05} & Depois & 183 & 648,7 & 860,4 & 744,1 & 41,05 & 9,96 & 0,21 & 0,02 \\
+client08 & Antes & 442 & 89,7 & 95,3 & 91,8 & 55,54 & 10,00 & 7,01 & 3,99 \\
+client08 & Depois & 183 & 582,1 & 831,4 & 549,9 & 51,70 & 10,00 & 0,35 & 0,03 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

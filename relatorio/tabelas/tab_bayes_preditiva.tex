@@ -1,23 +1,23 @@
 \begin{table}[H]
 \centering
 \footnotesize
-\caption{Avaliação da distribuição preditiva posterior frente ao conjunto de teste (30\%: $n_{\mathrm{teste}}=143$ para \texttt{client01}, $n_{\mathrm{teste}}=145$ para \texttt{client05}).}
+\caption{Avaliação da distribuição preditiva posterior frente ao período de teste (30\% finais em ordem cronológica: $n_{\mathrm{teste}}=143$ para \texttt{client01}, $n_{\mathrm{teste}}=145$ para \texttt{client05}).}
 \label{tab:bayes_preditiva}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llrrrrrr}
 \toprule
 Cliente & Variável & Média Pred. & Média Teste & Erro Média & Var. Pred. & Var. Teste & DP Pred./Teste \\
 \midrule
-client01 & Throughput DL (Mbps) & 660,05 & 627,69 & 5,15\% & 209.270,8 & 121.621,8 & 1,31 \\
-client01 & Throughput UL (Mbps) & 716,23 & 708,97 & 1,03\% & 147.498,2 & 86.215,2 & 1,31 \\
-client01 & RTT DL (s) & 0,04386 & 0,04731 & -7,29\% & 0,002921 & 0,002819 & 1,02 \\
-client01 & RTT UL (s) & 0,03144 & 0,03101 & 1,38\% & 0,002185 & 0,002150 & 1,01 \\
-client01 & Perda ($X_t/1000$) & 5,77 & 3,96 & 45,90\% & 5,76 & 126,43 & 0,21 \\
-client05 & Throughput DL (Mbps) & 311,73 & 304,43 & 2,40\% & 86.730,1 & 109.455,4 & 0,89 \\
-client05 & Throughput UL (Mbps) & 347,28 & 348,86 & -0,45\% & 106.496,8 & 125.577,1 & 0,92 \\
-client05 & RTT DL (s) & 0,04466 & 0,04636 & -3,69\% & 0,002857 & 0,003387 & 0,92 \\
-client05 & RTT UL (s) & 0,03000 & 0,02907 & 3,20\% & 0,002161 & 0,002426 & 0,94 \\
-client05 & Perda ($X_t/1000$) & 63,43 & 62,26 & 1,89\% & 59,59 & 2.796,76 & 0,15 \\
+client01 & Throughput DL (Mbps) & 646,68 & 658,83 & -1,84\% & 206.675,2 & 117.315,1 & 1,33 \\
+client01 & Throughput UL (Mbps) & 717,52 & 705,96 & 1,64\% & 146.376,0 & 87.467,7 & 1,29 \\
+client01 & RTT DL (s) & 0,04585 & 0,04269 & 7,40\% & 0,003014 & 0,002601 & 1,08 \\
+client01 & RTT UL (s) & 0,03077 & 0,03258 & -5,54\% & 0,002155 & 0,002219 & 0,99 \\
+client01 & Perda ($X_t/1000$) & 5,80 & 3,90 & 48,61\% & 5,78 & 86,75 & 0,26 \\
+client05 & Throughput DL (Mbps) & 166,82 & 641,20 & -73,98\% & 16.283,3 & 113.554,8 & 0,38 \\
+client05 & Throughput UL (Mbps) & 175,25 & 748,66 & -76,59\% & 17.530,7 & 68.828,5 & 0,50 \\
+client05 & RTT DL (s) & 0,04625 & 0,04264 & 8,47\% & 0,003180 & 0,002626 & 1,10 \\
+client05 & RTT UL (s) & 0,03193 & 0,02457 & 29,98\% & 0,002423 & 0,001777 & 1,17 \\
+client05 & Perda ($X_t/1000$) & 89,25 & 2,26 & 3.845,32\% & 81,52 & 104,32 & 0,88 \\
 \bottomrule
 \end{tabular}
 }

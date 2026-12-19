@@ -1,0 +1,22 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Testes LRT entre \texttt{client01} (A) e \texttt{client05} (B) separados pela quebra de regime de 21/08/2025 ($\alpha=0{,}05$).}
+\label{tab:lrt_regime}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrlrrcr}
+\toprule
+Recorte & Variável & $n_A$ & $n_B$ & $\bar{Y}_A$ & $\bar{Y}_B$ & Parâm. fixo & $W_{\mathrm{obs}}$ & p-valor (LRT) & Decisão & p-valor (MWU) \\
+\midrule
+Antes de 21/08 15h30 & Throughput DL (Mbps) & 286 & 299 & 639,7 & 101,9 & $\hat{k}=1,091$ & 481,65 & $9,35 \times 10^{-107}$ & \textbf{Rejeita $H_0$} & $1,88 \times 10^{-83}$ \\
+Antes de 21/08 15h30 & Throughput UL (Mbps) & 286 & 299 & 705,9 & 105,2 & $\hat{k}=1,182$ & 556,04 & $6,11 \times 10^{-123}$ & \textbf{Rejeita $H_0$} & $6,74 \times 10^{-96}$ \\
+Antes de 21/08 15h30 & RTT DL (ms) & 286 & 299 & 47,10 & 47,69 & $\hat{\sigma}=56,43$ ms & 0,02 & 0,9006 & Não rejeita $H_0$ & $1,28 \times 10^{-4}$ \\
+Antes de 21/08 15h30 & RTT UL (ms) & 286 & 299 & 32,39 & 32,39 & $\hat{\sigma}=48,64$ ms & 0,00 & 0,9991 & Não rejeita $H_0$ & $9,96 \times 10^{-14}$ \\
+Depois de 21/08 15h30 & Throughput DL (Mbps) & 190 & 183 & 666,4 & 648,7 & $\hat{k}=2,275$ & 0,15 & 0,6961 & Não rejeita $H_0$ & 0,0020 \\
+Depois de 21/08 15h30 & Throughput UL (Mbps) & 190 & 183 & 726,3 & 744,1 & $\hat{k}=3,845$ & 0,21 & 0,6476 & Não rejeita $H_0$ & 0,7126 \\
+Depois de 21/08 15h30 & RTT DL (ms) & 190 & 183 & 41,58 & 41,05 & $\hat{\sigma}=50,40$ ms & 0,01 & 0,9196 & Não rejeita $H_0$ & $2,15 \times 10^{-5}$ \\
+Depois de 21/08 15h30 & RTT UL (ms) & 190 & 183 & 29,68 & 25,32 & $\hat{\sigma}=43,85$ ms & 0,92 & 0,3376 & Não rejeita $H_0$ & $1,09 \times 10^{-13}$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
