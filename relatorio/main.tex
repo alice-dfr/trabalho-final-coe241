@@ -109,7 +109,7 @@
 
 \textit{Throughput}, RTT (\textit{round-trip time}) e perda de pacotes são as métricas mais usadas para avaliar uma conexão de Internet. Elas não variam de forma independente: no TCP, o \textit{throughput} cai quando o RTT ou a perda aumentam. Também costumam ter distribuições assimétricas e com mais de um modo, porque um mesmo cliente faz testes contra servidores próximos e distantes.
 
-Neste trabalho, aplicamos a medições reais do M-Lab NDT análise exploratória, estimação por máxima verossimilhança (MLE), inferência bayesiana com \textit{priors} conjugadas e testes da razão de verossimilhanças (LRT). Todas as figuras e tabelas são geradas pelo notebook \texttt{codigo/analise\_coe241\_cos868.ipynb}.
+Neste trabalho, aplicamos a medições reais do M-Lab NDT análise exploratória, estimação por máxima verossimilhança (MLE), inferência bayesiana com \textit{priors} conjugadas e testes da razão de verossimilhanças (LRT). Todas as figuras e tabelas são geradas pelo notebook \texttt{codigo/analise\_coe241.ipynb}.
 
 \subsection{Objetivos e hipóteses iniciais}
 Os objetivos são: (i) descrever as cinco métricas para os 13 clientes e os 7 servidores; (ii) escolher dois clientes com comportamentos diferentes, propor um modelo para cada variável e avaliar o ajuste por MLE; (iii) fazer a inferência bayesiana e comparar a distribuição preditiva com um período posterior ao do treino; e (iv) testar se os dois clientes diferem em \textit{throughput} e em RTT, no mês inteiro, por grupo de servidores e antes e depois de mudanças de comportamento.
@@ -594,7 +594,7 @@ Esta seção atende ao item 6 da Seção~5 e ao item 3 da Seção~6.3 do enuncia
 
     \item \textbf{Código.} \url{https://github.com/alice-dfr/trabalho-final-coe241}
     \begin{itemize}
-        \item \texttt{codigo/analise\_coe241\_cos868.ipynb}: notebook que faz todas as análises, gera as figuras (\texttt{relatorio/figuras/}) e as tabelas em LaTeX (\texttt{relatorio/tabelas/}) e, no final, roda as verificações automáticas.
+        \item \texttt{codigo/analise\_coe241.ipynb}: notebook que faz todas as análises, gera as figuras (\texttt{relatorio/figuras/}) e as tabelas em LaTeX (\texttt{relatorio/tabelas/}) e, no final, roda as verificações automáticas.
         \item \texttt{dados/ndt\_tests\_tratado.csv}: dados usados.
         \item \texttt{relatorio/main.tex} e \texttt{relatorio/main.pdf}: este relatório, em LaTeX e em PDF.
     \end{itemize}
