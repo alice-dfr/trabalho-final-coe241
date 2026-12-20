@@ -1,6 +1,6 @@
-# Trabalho Final — COE241 / COS868 (2026/2)
+# Trabalho Final — COE241 (2026/2)
 
-**Disciplina:** COE241 – Estatística e Modelos Probabilísticos / COS868 – Probabilidade e Estatística para Aprendizado de Máquina  
+**Disciplina:** COE241 – Estatística e Modelos Probabilísticos   
 **Professora:** Rosa Maria Meri Leão  
 **Autoras:** Alice Duarte Faria Ribeiro e Rafaella Lenzi Romano  
 
@@ -13,10 +13,10 @@ trabalho-final-coe241/
 ├── dados/
 │   └── ndt_tests_tratado.csv              # Base M-Lab NDT (agosto de 2025)
 ├── codigo/
-│   └── analise_coe241_cos868.ipynb        # Notebook de código que executa todas as análises e exporta figuras e tabelas LaTeX
+│   └── analise_coe241.ipynb        # Notebook de código que executa todas as análises e exporta figuras e tabelas LaTeX
 └── relatorio/
     ├── main.tex                           # Relatório completo em LaTeX (Partes 1 e 2 + Apêndice A)
-    ├── main.pdf                           # Versão compilada em PDF do relatório (21 páginas)
+    ├── main.pdf                           # Versão compilada em PDF do relatório (26 páginas)
     ├── figuras/                           # 9 figuras em alta resolução geradas pelo notebook
     └── tabelas/                           # 15 tabelas booktabs (.tex) geradas automaticamente pelo notebook
 ```
@@ -26,10 +26,10 @@ trabalho-final-coe241/
 ```bash
 pip install numpy pandas scipy matplotlib seaborn jupyter
 cd codigo
-jupyter notebook analise_coe241_cos868.ipynb
+jupyter notebook analise_coe241.ipynb
 ```
 
-Ao executar todas as células de `codigo/analise_coe241_cos868.ipynb`, todas as figuras (`relatorio/figuras/*.png`) e tabelas (`relatorio/tabelas/*.tex`) são regeneradas automaticamente sem necessidade de edição manual.
+Ao executar todas as células de `codigo/analise_coe241.ipynb`, todas as figuras (`relatorio/figuras/*.png`) e tabelas (`relatorio/tabelas/*.tex`) são regeneradas automaticamente sem necessidade de edição manual.
 
 ## Como Compilar o Relatório em LaTeX
 
