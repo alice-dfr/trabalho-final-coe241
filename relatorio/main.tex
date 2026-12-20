@@ -69,15 +69,15 @@
 % ==============================================================================
 \begin{titlepage}
     \centering
-    \vspace*{0.6cm}
+    \vspace*{1.6cm}
     {\large\textsc{Universidade Federal do Rio de Janeiro --- UFRJ}}\\[0.3cm]
     {\normalsize COE241 -- Estatística e Modelos Probabilísticos / COS868 -- Probabilidade e Estatística para Aprendizado de Máquina}\\[0.2cm]
-    {\normalsize Período Letivo: 2026/2}\\[1.4cm]
+    {\normalsize Período Letivo: 2026/2}\\[2.2cm]
 
     \rule{\linewidth}{0.8pt}\\[0.5cm]
     {\LARGE\bfseries\color{navy} Análise Estatística, Modelagem Probabilística e Testes de Hipótese em Medições de Desempenho de Rede (M-Lab NDT)}\\[0.35cm]
     {\large\color{gray} Partes 1 e 2: análise exploratória, máxima verossimilhança, inferência bayesiana conjugada e testes da razão de verossimilhanças}\\[0.3cm]
-    \rule{\linewidth}{0.8pt}\\[1.2cm]
+    \rule{\linewidth}{0.8pt}\\[2.0cm]
 
     \begin{tabular}{rl}
         \textbf{Autoras:} & Alice Duarte Faria Ribeiro \\
@@ -89,11 +89,6 @@
     \end{tabular}
 
     \vfill
-    \begin{minipage}{0.94\textwidth}
-        \small
-        \textbf{Resumo.} Analisamos 7.080 medições válidas do M-Lab NDT, feitas em agosto de 2025 por 13 clientes contra 7 servidores. Na Parte~1, descrevemos os dados por cliente e por servidor e modelamos dois clientes com comportamentos opostos, \texttt{client01} e \texttt{client05}, por máxima verossimilhança e por inferência bayesiana com \textit{priors} conjugadas (Gama--Gama para o \textit{throughput}, Normal--Normal para o RTT e Beta--Binomial para a perda). Em cada cliente, os 70\% dos testes mais antigos formam o treino e os 30\% mais recentes, o teste. Em 21/08/2025, o \texttt{client05} muda de regime: passa de cerca de 102~Mbps com 10\% de perda para cerca de 649~Mbps com 0,2\% de perda. Por isso, a preditiva treinada no período antigo erra o \textit{throughput} do teste em $-74\%$. Na Parte~2, aplicamos testes da razão de verossimilhanças com $\alpha = 0{,}05$. No mês inteiro, os dois clientes não diferem no RTT médio ($W = 0{,}0059$, $p = 0{,}94$), mas diferem no \textit{throughput} ($W = 160{,}5$, $p < 10^{-36}$). Separando os servidores em grupos, o RTT do \texttt{client05} com servidores próximos é 1,4~ms menor ($W = 67{,}3$). Separando por período, a diferença de \textit{throughput} existe antes da quebra ($W = 481{,}7$) e desaparece depois dela ($W = 0{,}15$, $p = 0{,}70$).
-    \end{minipage}
-    \vspace*{0.4cm}
 \end{titlepage}
 
 \tableofcontents
